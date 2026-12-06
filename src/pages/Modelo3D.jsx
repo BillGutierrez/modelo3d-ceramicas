@@ -8,6 +8,7 @@ import PanelControles from '../components/PanelControles.jsx';
 import SelectorHabitacion from '../components/SelectorHabitacion.jsx';
 import Plano2D from '../components/Plano2D.jsx';
 import PaletaMateriales from '../components/PaletaMateriales.jsx';
+import CombinacionesSugeridas from '../components/CombinacionesSugeridas.jsx';
 import { HABITACIONES } from '../lib/habitaciones.js';
 import { generarConcepto } from '../lib/conceptoDiseno.js';
 import { useStore } from '../store/useStore.js';
@@ -185,9 +186,9 @@ export default function Modelo3D() {
           <EncabezadoSeccion
             etiqueta="05 · Curated combinations"
             titulo="Combinaciones sugeridas"
-            descripcion="Se mostrarán recomendaciones compatibles con este ambiente."
+            descripcion="Tres propuestas filtradas por ambiente y clasificadas por precio, con un puntaje transparente de armonía."
           />
-          <p className="board-copy">Las propuestas se seleccionan del catálogo de productos y consideran el estilo, el color y el presupuesto.</p>
+          <CombinacionesSugeridas />
         </section>
 
         <section id="cotizacion" className="board-section">

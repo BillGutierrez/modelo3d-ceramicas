@@ -18,7 +18,7 @@ export default function PanelMateriales() {
   const setPared = useStore((s) => s.setPared);
   const ambiente = useStore((s) => s.ambiente);
   const [verTodos, setVerTodos] = useState(false);
-  const [limite, setLimite] = useState(24);
+  const [limite, setLimite] = useState(8);
   const elegido = tipo === 'piso' ? pisoId : paredId;
 
   const lista = useMemo(() => {
@@ -31,7 +31,7 @@ export default function PanelMateriales() {
     return { recomendados, otros, visibles: verTodos ? [...recomendados, ...otros] : recomendados };
   }, [materiales, tipo, q, ambiente, verTodos]);
 
-  useEffect(() => { setLimite(24); }, [tipo, q, ambiente, verTodos]);
+  useEffect(() => { setLimite(8); }, [tipo, q, ambiente, verTodos]);
 
   return (
     <div className="material-panel">
@@ -94,7 +94,7 @@ export default function PanelMateriales() {
           })}
         </ul>
         {lista.visibles.length > limite && (
-          <button type="button" className="btn material-more-button" onClick={() => setLimite((actual) => actual + 24)}>
+          <button type="button" className="btn material-more-button" onClick={() => setLimite((actual) => actual + 8)}>
             Mostrar más materiales ({lista.visibles.length - limite} restantes)
           </button>
         )}
