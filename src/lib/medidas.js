@@ -6,9 +6,11 @@ export function areaPiezaCm2(mat) {
   return mat.pieza.ancho * mat.pieza.largo;
 }
 export function areaCajaM2(mat) {
+  if (mat.rendimientoM2Caja > 0) return mat.rendimientoM2Caja;
   return (areaPiezaCm2(mat) * mat.piezasPorCaja) / 10000;
 }
 export function precioM2(mat) {
+  if (mat.precioM2Catalogo > 0) return mat.precioM2Catalogo;
   const a = areaCajaM2(mat);
   return a > 0 ? mat.precioCaja / a : 0;
 }

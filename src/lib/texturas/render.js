@@ -11,7 +11,7 @@ const FAMILIAS = {
   hidraulico: F2.hidraulico, talavera: F2.talavera, imagen: F2.imagen,
 };
 
-export const familiaDe = (mat) => (mat.origen === 'generado' ? FAMILIAS[mat.familia] : FAMILIAS.imagen);
+export const familiaDe = (mat) => (mat.familia ? FAMILIAS[mat.familia] : FAMILIAS.imagen);
 export const moduloCm = (mat) => familiaDe(mat).modulo(mat);
 
 // ---- Imágenes (fotos de fábrica o subidas)
@@ -46,7 +46,7 @@ async function obtenerArte(mat, maxPx) {
     return v;
   }
   const fam = familiaDe(mat);
-  const img = mat.origen === 'generado' ? null : await cargarImagen(mat.imagen);
+  const img = mat.imagen ? await cargarImagen(mat.imagen) : null;
   const mod = fam.modulo(mat);
   const px = maxPx / Math.max(mod.ancho, mod.largo);
   const W = Math.max(8, Math.round(mod.ancho * px));

@@ -57,11 +57,12 @@ Está construida con React, Vite y Three.js. No requiere servidor ni base de dat
 
 ## Origen de los materiales
 
-El catálogo reúne tres tipos de materiales:
+El catálogo reúne los 300 productos de `public/productos.json`, más tres tipos de materiales complementarios:
 
-1. **Colección digital:** patrones generados por código, como madera, mármol, espiga, hexágonos, hidráulicos, mosaicos, subway, ladrillo, cemento, pizarra, damero y superficies lisas. Su definición está en [`src/lib/texturas/catalogoGenerado.js`](./src/lib/texturas/catalogoGenerado.js).
-2. **Imágenes de fábrica:** productos cargados desde `public/texturas/pisos` y `public/texturas/paredes`, con sus datos en `public/texturas/datos.csv`.
-3. **Materiales propios:** los que se agregan en la interfaz; se guardan en IndexedDB del navegador y se pueden respaldar como archivo JSON.
+1. **Productos:** 150 pisos y 150 paredes importados desde `data/productos_limpio_300.xlsx`. El JSON conserva código, formato, rendimiento, precios, color, estilo y ambientes recomendados.
+2. **Colección digital:** patrones generados por código, como madera, mármol, espiga, hexágonos, hidráulicos, mosaicos, subway, ladrillo, cemento, pizarra, damero y superficies lisas. Su definición está en [`src/lib/texturas/catalogoGenerado.js`](./src/lib/texturas/catalogoGenerado.js).
+3. **Imágenes de fábrica:** productos cargados desde `public/texturas/pisos` y `public/texturas/paredes`, con sus datos en `public/texturas/datos.csv`.
+4. **Materiales propios:** los que se agregan en la interfaz; se guardan en IndexedDB del navegador y se pueden respaldar como archivo JSON.
 
 ## Requisitos e instalación
 
@@ -83,11 +84,14 @@ Vite mostrará una dirección local, normalmente <http://localhost:5173>. Ábrel
 |---|---|
 | `npm run dev` | Genera el catálogo de imágenes y arranca el servidor de desarrollo. |
 | `npm run catalogo` | Actualiza `public/catalogo-imagenes.json` usando las imágenes y los datos actuales. |
+| `npm run productos` | Regenera `public/productos.json` desde `data/productos_limpio_300.xlsx` (Python 3, sin dependencias externas). |
 | `npm run optimizar` | Convierte las imágenes de `texturas-originales` a WebP, crea miniaturas y actualiza el catálogo. |
 | `npm run build` | Genera el catálogo y compila el sitio en `dist/`. |
 | `npm run preview` | Sirve localmente la compilación existente en `dist/`. Ejecuta primero `npm run build`. |
 
 Si solo cambiaste filas de `public/texturas/datos.csv`, ejecuta `npm run catalogo`; no hace falta volver a optimizar las imágenes. `npm run dev` y `npm run build` también generan el catálogo al iniciarse.
+
+Para actualizar la base de productos, reemplaza el Excel dentro de `data/` y ejecuta `npm run productos`. El importador valida que haya exactamente 150 pisos y 150 paredes, códigos únicos y valores utilizables antes de guardar el JSON.
 
 El optimizador necesita `sharp`. Se instala como dependencia opcional con `npm install`. Si el comando informa que no está disponible, instálalo con:
 
@@ -229,6 +233,7 @@ La aplicación utiliza rutas con `#` y una base relativa, por lo que funciona en
 ```text
 public/
   catalogo-imagenes.json       Catálogo de imágenes generado
+  productos.json               Catálogo limpio importado del Excel
   texturas/
     datos.csv                  Precio, caja, marca y acabado
     pisos/                     Imágenes de piso y miniaturas
@@ -238,6 +243,7 @@ texturas-originales/
   paredes/
 scripts/
   generar-catalogo.mjs         Lee imágenes y datos.csv
+  importar_productos.py        Importa Productos desde el Excel
   optimizar-imagenes.mjs       Convierte originales a WebP
 src/
   components/                  Componentes de interfaz y modelo 3D

@@ -9,9 +9,10 @@ export const useStore = create(
   persist(
     (set) => ({
       room: { ancho: 3.5, largo: 4.5, alto: 2.6 }, // metros
+      ambiente: 'Sala',
       vista: '2', // '2' = 2 paredes (esquina), '4' = 4 paredes con corte automático
-      pisoId: 'g-hidraulico-piso-hidraulico-azul-cobalto',
-      paredId: 'g-subway-pared-subway-blanco',
+      pisoId: 'producto-cer0021',
+      paredId: 'producto-cer0223',
       junta: { mm: 3, color: '#d9d5cd' },
       zocalo: { cm: 10, color: '#f1eee8' },
       pintura: '#ece6da',
@@ -24,6 +25,7 @@ export const useStore = create(
       captura: null,
 
       setRoom: (p) => set((s) => ({ room: { ...s.room, ...p } })),
+      setAmbiente: (ambiente) => set({ ambiente }),
       setVista: (vista) => set({ vista }),
       setPiso: (pisoId) => set({ pisoId }),
       setPared: (paredId) => set({ paredId }),
