@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "catalogo": "node scripts/generar-catalogo.mjs",
+    "productos": "python scripts/importar_productos.py",
+    "texturas:pbr": "node scripts/descargar_texturas.js",
     "optimizar": "node scripts/optimizar-imagenes.mjs && node scripts/generar-catalogo.mjs",
     "dev": "node scripts/generar-catalogo.mjs && vite",
     "build": "node scripts/generar-catalogo.mjs && vite build",

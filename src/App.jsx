@@ -10,7 +10,7 @@ const Costos = lazy(() => import('./pages/Costos.jsx'));
 
 export default function App() {
   const cargar = useCatalogo((s) => s.cargar);
-  useEffect(() => { cargar(); }, [cargar]);
+  useEffect(() => { cargar().catch((error) => console.error('Error al cargar los catálogos:', error)); }, [cargar]);
   return (
     <div className="flex h-full flex-col">
       <NavBar />

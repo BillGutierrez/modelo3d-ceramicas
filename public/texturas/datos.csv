@@ -1,3 +1,5 @@
+# Fotos originales de texturas-originales se optimizan y se registran aquí para el catálogo.
+# Los mapas PBR por estilo se guardan aparte en assets/texturas/manifest.json.
 # Datos opcionales de cada imagen. La primera columna es el nombre EXACTO del archivo.
 # Columnas: nombre (opcional, sobreescribe el del archivo), piezas_por_caja, precio_caja, marca, acabado (Brillante, Satinado, Mate, Rústico, Relieve 3D)
 archivo,nombre,piezas_por_caja,precio_caja,marca,acabado

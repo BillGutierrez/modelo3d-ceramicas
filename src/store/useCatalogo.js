@@ -5,6 +5,7 @@ import { get as idbGet, set as idbSet } from 'idb-keyval';
 import { CATALOGO_GENERADO } from '../lib/texturas/catalogoGenerado.js';
 import { MAX_MATERIALES_USUARIO } from '../config.js';
 import { blobADataUrl, dataUrlABlob } from '../lib/imagen.js';
+import { adaptarProducto } from '../lib/productos.js';
 
 const BASE = import.meta.env.BASE_URL;
 const CLAVE_IDB = 'materiales-usuario-v1';
@@ -17,23 +18,38 @@ const sinUrl = ({ imagen, origen, ...r }) => r;
 
 export const useCatalogo = create((set, get) => ({
   fabrica: [],
+  productos: [],
   usuario: [],
   registros: [],
   cargando: true,
+  catalogoCargado: false,
   error: null,
 
   async cargar() {
-    if (!get().cargando && get().registros.length) return;
-    const [fabrica, registros] = await Promise.all([
-      fetch(`${BASE}catalogo-imagenes.json`).then((r) => (r.ok ? r.json() : [])).catch(() => []),
-      leerUsuario(),
-    ]);
-    set({
-      fabrica: fabrica.map((m) => ({ ...m, origen: 'fabrica', imagen: `${BASE}${m.imagen}`, miniatura: m.miniatura ? `${BASE}${m.miniatura}` : null })),
-      registros,
-      usuario: registros.map(aMaterial),
-      cargando: false,
-    });
+    if (get().catalogoCargado) return;
+    set({ error: null });
+    try {
+      const [fabrica, productos, registros] = await Promise.all([
+        fetch(`${BASE}catalogo-imagenes.json`).then((r) => (r.ok ? r.json() : [])).catch(() => []),
+        fetch(`${BASE}productos.json`).then((r) => {
+          if (!r.ok) throw new Error(`No se pudo cargar el catálogo de productos (${r.status}).`);
+          return r.json();
+        }),
+        leerUsuario(),
+      ]);
+      if (!Array.isArray(productos)) throw new Error('El archivo productos.json no contiene una lista de productos.');
+      set({
+        fabrica: fabrica.map((m) => ({ ...m, origen: 'fabrica', imagen: `${BASE}${m.imagen}`, miniatura: m.miniatura ? `${BASE}${m.miniatura}` : null })),
+        productos: productos.map(adaptarProducto),
+        registros,
+        usuario: registros.map(aMaterial),
+        cargando: false,
+        catalogoCargado: true,
+      });
+    } catch (error) {
+      set({ cargando: false, error: error.message || 'No se pudo cargar el catálogo de productos.' });
+      throw error;
+    }
   },
 
   async guardarUsuario(datos, blob, idExistente) {
@@ -84,8 +100,9 @@ export const useCatalogo = create((set, get) => ({
 
 export function useMateriales() {
   const fabrica = useCatalogo((s) => s.fabrica);
+  const productos = useCatalogo((s) => s.productos);
   const usuario = useCatalogo((s) => s.usuario);
-  return useMemo(() => [...CATALOGO_GENERADO, ...fabrica, ...usuario], [fabrica, usuario]);
+  return useMemo(() => [...productos, ...CATALOGO_GENERADO, ...fabrica, ...usuario], [productos, fabrica, usuario]);
 }
 
 export function useMaterial(id) {

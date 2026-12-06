@@ -57,15 +57,18 @@ function resumenSuperficie(nombre, mat, piezasGrilla, areaBrutaM2, areaAberturas
   const factorJunta = estado.factorJunta;
   const areaVisible = areaNeta * factorJunta; // superficie cubierta por piezas (sin juntas)
   const conMargen = Math.ceil(piezasGrilla * (1 + margenPct / 100));
-  const cajas = mat.piezasPorCaja > 0 ? Math.ceil(conMargen / mat.piezasPorCaja) : 0;
+  const rendimiento = Number(mat.rendimientoM2Caja) || 0;
+  const cajas = rendimiento > 0
+    ? Math.ceil((areaNeta * (1 + margenPct / 100)) / rendimiento)
+    : mat.piezasPorCaja > 0 ? Math.ceil(conMargen / mat.piezasPorCaja) : 0;
   const compradas = cajas * mat.piezasPorCaja;
-  const areaCompradaM2 = compradas * aPieza;
+  const areaCompradaM2 = rendimiento > 0 ? cajas * rendimiento : compradas * aPieza;
   const desperdicioCorte = Math.max(0, piezasGrilla * aPieza - areaVisible);
   const excedente = Math.max(0, areaCompradaM2 - piezasGrilla * aPieza);
   const desperdicioTotal = desperdicioCorte + excedente;
   return {
     nombre, mat, areaBrutaM2, areaAberturasM2, areaNetaM2: areaNeta,
-    piezasGrilla, piezasConMargen: conMargen, cajas, piezasCompradas: compradas,
+    piezasGrilla, piezasConMargen: conMargen, mermaPct: margenPct, cajas, piezasCompradas: compradas,
     sobrantesEnCaja: compradas - conMargen,
     costo: cajas * (mat.precioCaja || 0),
     desperdicioCorteM2: desperdicioCorte, excedenteM2: excedente, desperdicioTotalM2: desperdicioTotal,

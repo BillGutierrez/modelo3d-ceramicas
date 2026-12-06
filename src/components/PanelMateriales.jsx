@@ -1,10 +1,11 @@
-// Panel izquierdo del modelo 3D: elegir material de piso o de pared.
-import { useMemo, useState } from 'react';
+// Selección y aplicación directa de materiales en el tablero.
+import { useEffect, useMemo, useState } from 'react';
 import Miniatura from './Miniatura.jsx';
 import { useStore } from '../store/useStore.js';
 import { useMateriales, useCatalogo } from '../store/useCatalogo.js';
 import { etiquetaMedida, precioM2 } from '../lib/medidas.js';
 import { MONEDA } from '../config.js';
+import { compatibleConAmbiente } from '../lib/productos.js';
 
 export default function PanelMateriales() {
   const [tipo, setTipo] = useState('piso');
@@ -15,52 +16,88 @@ export default function PanelMateriales() {
   const paredId = useStore((s) => s.paredId);
   const setPiso = useStore((s) => s.setPiso);
   const setPared = useStore((s) => s.setPared);
+  const ambiente = useStore((s) => s.ambiente);
+  const [verTodos, setVerTodos] = useState(false);
+  const [limite, setLimite] = useState(8);
   const elegido = tipo === 'piso' ? pisoId : paredId;
 
   const lista = useMemo(() => {
     const t = q.trim().toLowerCase();
-    return materiales.filter((m) => m.tipo === tipo && (!t || m.nombre.toLowerCase().includes(t)));
-  }, [materiales, tipo, q]);
+    const encontrados = materiales.filter((m) => m.tipo === tipo && (
+      !t || `${m.nombre} ${m.codigo || ''} ${m.marca || ''}`.toLowerCase().includes(t)
+    ));
+    const recomendados = encontrados.filter((m) => compatibleConAmbiente(m, ambiente));
+    const otros = encontrados.filter((m) => !compatibleConAmbiente(m, ambiente));
+    return { recomendados, otros, visibles: verTodos ? [...recomendados, ...otros] : recomendados };
+  }, [materiales, tipo, q, ambiente, verTodos]);
+
+  useEffect(() => { setLimite(8); }, [tipo, q, ambiente, verTodos]);
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-white">
-      <div className="border-b border-plano-200 p-3">
-        <div className="mb-3 grid grid-cols-2 rounded-md bg-plano-100 p-1" role="tablist" aria-label="Tipo de material">
+    <div className="material-panel">
+      <div className="material-panel-header">
+        <div className="section-eyebrow">Material selection</div>
+        <h3 className="board-heading">Selección de materiales</h3>
+        <div className="material-type-tabs" role="tablist" aria-label="Tipo de material">
           {['piso', 'pared'].map((t) => (
             <button
               key={t} role="tab" aria-selected={tipo === t} onClick={() => setTipo(t)}
-              className={`rounded px-3 py-1.5 text-sm font-medium transition-colors ${tipo === t ? 'bg-white text-cobalto-700 shadow-sm' : 'text-plano-500 hover:text-plano-900'}`}
+              className={`material-type-tab ${tipo === t ? 'is-selected' : ''}`}
             >
               {t === 'piso' ? 'Pisos' : 'Paredes'}
             </button>
           ))}
         </div>
-        <input className="campo" placeholder={`Buscar ${tipo === 'piso' ? 'piso' : 'pared'} por nombre`} value={q} onChange={(e) => setQ(e.target.value)} aria-label="Buscar material" />
-        <p className="mt-2 text-xs text-plano-500">{cargando ? 'Cargando…' : `${lista.length} modelos`}</p>
+        <input className="campo material-search" placeholder="Buscar nombre, código o marca" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Buscar material" />
+        <div className="material-list-meta">
+          <span>{cargando ? 'Cargando…' : `${lista.visibles.length} modelos para ${ambiente}`}</span>
+          <button type="button" className="text-link" onClick={() => setVerTodos((value) => !value)}>
+            {verTodos ? 'Solo recomendados' : `Ver todos (${lista.recomendados.length + lista.otros.length})`}
+          </button>
+        </div>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto p-3">
-        {lista.length === 0 && <p className="py-6 text-center text-sm text-plano-500">No hay materiales con ese nombre.</p>}
-        <ul className="grid grid-cols-2 gap-2.5">
-          {lista.map((m) => {
+      <div className="material-list-scroll">
+        {lista.visibles.length === 0 && <p className="py-6 text-center text-sm text-plano-500">No hay materiales recomendados para {ambiente}. Usa «Ver todos» para explorar el catálogo completo.</p>}
+        <ul className="material-list">
+          {lista.visibles.slice(0, limite).map((m) => {
             const sel = m.id === elegido;
             return (
               <li key={m.id}>
-                <button
-                  onClick={() => (tipo === 'piso' ? setPiso(m.id) : setPared(m.id))}
-                  aria-pressed={sel}
-                  className={`group block w-full overflow-hidden rounded-md border text-left transition-shadow ${sel ? 'border-cobalto-600 ring-2 ring-cobalto-600' : 'border-plano-200 hover:border-plano-300 hover:shadow-sm'}`}
-                >
-                  <Miniatura material={m} />
-                  <div className="p-2">
-                    <div className="line-clamp-2 text-[13px] font-medium leading-tight">{m.nombre}</div>
-                    <div className="mt-1 text-xs text-plano-500">{etiquetaMedida(m)}</div>
-                    {m.precioCaja > 0 && <div className="text-xs text-plano-500">{MONEDA} {precioM2(m).toFixed(0)}/m²</div>}
-                  </div>
-                </button>
+                <div className={`material-option ${sel ? 'is-selected' : ''}`}>
+                  <button
+                    onClick={() => (tipo === 'piso' ? setPiso(m.id) : setPared(m.id))}
+                    aria-pressed={sel}
+                    className="material-card"
+                  >
+                    <Miniatura material={m} />
+                    <div className="material-card-copy">
+                      <div className="material-card-name">{m.nombre}</div>
+                      <div className="material-card-format">
+                        {m.colorHex && <span className="h-3 w-3 rounded-full border border-plano-300" style={{ backgroundColor: m.colorHex }} aria-label={`Color ${m.colorBase}`} />}
+                        {m.formatoCm || etiquetaMedida(m)}
+                      </div>
+                      <div className="material-card-meta">{m.rendimientoM2Caja ? `${m.rendimientoM2Caja.toFixed(2)} m²/caja` : 'Rendimiento por caja no indicado'}</div>
+                      {m.precioCaja > 0 && <div className="material-card-price">{MONEDA} {precioM2(m).toFixed(2)}/m²</div>}
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    className="material-apply-one"
+                    onClick={() => (tipo === 'piso' ? setPiso(m.id) : setPared(m.id))}
+                    aria-label={`Aplicar ${m.nombre} a ${tipo}`}
+                  >
+                    Aplicar a {tipo}
+                  </button>
+                </div>
               </li>
             );
           })}
         </ul>
+        {lista.visibles.length > limite && (
+          <button type="button" className="btn material-more-button" onClick={() => setLimite((actual) => actual + 8)}>
+            Mostrar más materiales ({lista.visibles.length - limite} restantes)
+          </button>
+        )}
       </div>
     </div>
   );

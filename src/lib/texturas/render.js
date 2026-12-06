@@ -3,6 +3,7 @@
 import { crearLienzo } from './util.js';
 import * as F1 from './familias1.js';
 import * as F2 from './familias2.js';
+import { perfilPbr } from './pbr.js';
 
 const FAMILIAS = {
   madera: F1.madera, marmol: F1.marmol, cemento: F1.cemento, piedra: F1.piedra,
@@ -11,7 +12,7 @@ const FAMILIAS = {
   hidraulico: F2.hidraulico, talavera: F2.talavera, imagen: F2.imagen,
 };
 
-export const familiaDe = (mat) => (mat.origen === 'generado' ? FAMILIAS[mat.familia] : FAMILIAS.imagen);
+export const familiaDe = (mat) => (mat.familia ? FAMILIAS[mat.familia] : FAMILIAS.imagen);
 export const moduloCm = (mat) => familiaDe(mat).modulo(mat);
 
 // ---- Imágenes (fotos de fábrica o subidas)
@@ -27,6 +28,27 @@ export function cargarImagen(url) {
     }));
   }
   return imgCache.get(url);
+}
+
+function aLineal(channel) {
+  const value = channel / 255;
+  return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+}
+
+function aSrgb(channel) {
+  const value = Math.max(0, Math.min(1, channel));
+  return Math.round((value <= 0.0031308 ? value * 12.92 : 1.055 * (value ** (1 / 2.4)) - 0.055) * 255);
+}
+
+function aplicarTintePbr(ctx, W, H, tint) {
+  if (!tint || tint.every((channel) => channel === 1)) return;
+  const imagen = ctx.getImageData(0, 0, W, H);
+  for (let i = 0; i < imagen.data.length; i += 4) {
+    imagen.data[i] = aSrgb(aLineal(imagen.data[i]) * tint[0]);
+    imagen.data[i + 1] = aSrgb(aLineal(imagen.data[i + 1]) * tint[1]);
+    imagen.data[i + 2] = aSrgb(aLineal(imagen.data[i + 2]) * tint[2]);
+  }
+  ctx.putImageData(imagen, 0, 0);
 }
 
 // ---- Cache del diseño sin juntas (así mover el control de juntas no vuelve a dibujar todo)
@@ -46,7 +68,7 @@ async function obtenerArte(mat, maxPx) {
     return v;
   }
   const fam = familiaDe(mat);
-  const img = mat.origen === 'generado' ? null : await cargarImagen(mat.imagen);
+  const img = mat.imagen ? await cargarImagen(mat.imagen) : null;
   const mod = fam.modulo(mat);
   const px = maxPx / Math.max(mod.ancho, mod.largo);
   const W = Math.max(8, Math.round(mod.ancho * px));
@@ -92,6 +114,31 @@ export async function dibujarMiniatura(canvas, mat, juntaColor = '#d8d4cc') {
   const size = canvas.width;
   const mod = moduloCm(mat);
   const mayor = Math.max(mod.ancho, mod.largo);
+  const perfil = perfilPbr(mat);
+  if (perfil) {
+    try {
+      const imagen = await cargarImagen(perfil.maps.color);
+      const vista = Math.max(mayor, 80);
+      const pxCm = size / vista;
+      const W = Math.max(8, Math.round(mod.ancho * pxCm));
+      const H = Math.max(8, Math.round(mod.largo * pxCm));
+      const modulo = crearLienzo(W, H);
+      const moduloCtx = modulo.getContext('2d');
+      moduloCtx.drawImage(imagen, 0, 0, W, H);
+      aplicarTintePbr(moduloCtx, W, H, perfil.tint);
+      moduloCtx.strokeStyle = juntaColor;
+      moduloCtx.lineWidth = Math.max(1.3, (3 / 10) * pxCm);
+      moduloCtx.strokeRect(0, 0, W, H);
+
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = ctx.createPattern(modulo, 'repeat');
+      ctx.fillRect(0, 0, size, size);
+      return;
+    } catch (error) {
+      console.error(`No se pudo cargar la miniatura PBR de ${perfil.label}; se usará la procedural:`, error);
+    }
+  }
+
   const vista = Math.max(mayor, 80); // cm que se ven en la miniatura
   const pxCm = size / vista;
   const r = await componerMaterial(mat, { juntaMm: 3, juntaColor, maxPx: Math.max(16, Math.round(mayor * pxCm)) });

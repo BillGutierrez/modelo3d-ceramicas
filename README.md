@@ -8,6 +8,7 @@ Está construida con React, Vite y Three.js. No requiere servidor ni base de dat
 
 - [Funciones](#funciones)
 - [Origen de los materiales](#origen-de-los-materiales)
+- [Texturas PBR locales](#texturas-pbr-locales)
 - [Requisitos e instalación](#requisitos-e-instalación)
 - [Ejecución y comandos](#ejecución-y-comandos)
 - [Cómo usar la aplicación](#cómo-usar-la-aplicación)
@@ -21,14 +22,30 @@ Está construida con React, Vite y Three.js. No requiere servidor ni base de dat
 
 ### Modelo 3D
 
+- Presenta una lámina continua de diseño con accesos a espacio, dibujo 3D, plano 2D, paleta, combinaciones y cotización.
 - Visualiza un cuarto y cambia sus medidas de largo, ancho y alto.
-- Alterna entre una vista de esquina con dos paredes y una vista de cuatro paredes.
-- Gira la vista con el mouse o el dedo.
+- Elige entre 12 presets de sala, baño, cocina y dormitorio, o introduce medidas personalizadas. Cada preset carga puertas, ventanas, mobiliario y su altura de revestimiento.
+- Muestra un plano cenital vectorial con cotas, vanos y muebles; el selector y los materiales se adaptan a pantallas móviles.
+- Muestra el área neta de piso y de pared revestida en el simulador.
+- Muestra el piso con dos paredes de corte; cambia a pared frontal o vista cenital.
+- Usa las vistas axonométrica, frontal y cenital; gira manualmente con OrbitControls limitados.
+- Renderiza solo al cambiar la escena o la cámara; no usa autorrotación ni transiciones de materiales.
+- Incluye muebles procedurales detallados (ropa de cama, cojines, carpintería, grifería, vegetación y cortinas), puertas y ventanas, luces día/noche y comparación con el acabado original.
 - Selecciona materiales distintos para el piso y las paredes.
 - Ajusta el grosor y el color de las juntas.
 - Configura el zócalo, el color de pintura y la altura del revestimiento.
 - Decide qué paredes llevan cerámica y permite girar las piezas 90°.
-- Guarda una captura del modelo para incluirla en el informe de costos.
+- Guarda una captura del modelo para incluirla en la cotización o el informe de costos.
+
+### Tablero, combinaciones y cotización
+
+![Captura del tablero de diseño interior](./docs/tablero-diseno.png)
+
+- Propone combinaciones económica, equilibrada y premium con materiales disponibles para el ambiente. Explica el puntaje de armonía, contraste, estilo, formato y acabado.
+- Permite previsualizar una combinación en el modelo 3D o aplicarla como selección actual.
+- Genera una cotización A4 con captura de la escena, paleta, áreas, cajas, subtotales e IGV; los valores de superficies y materiales provienen del mismo cálculo de la aplicación.
+- El PDF se crea en el navegador usando jsPDF y AutoTable cargados bajo demanda desde cdnjs; generar el archivo requiere conexión a internet. Los datos del cliente no se envían a un servidor.
+- Incluye un enlace para compartir el resumen por WhatsApp. El número de contacto de la tienda se ingresa en el formulario y no se presupone.
 
 ### Catálogo
 
@@ -41,7 +58,8 @@ Está construida con React, Vite y Three.js. No requiere servidor ni base de dat
 ### Informe de costos
 
 - Resume áreas, piezas, cajas, costos y desperdicio estimado para el piso y las paredes revestidas.
-- Permite configurar margen de seguridad, grosor de junta, reutilización de recortes y giro de piezas.
+- Permite elegir una merma de 5 %, 10 % o 15 %, además del grosor de junta, la reutilización de recortes y el giro de piezas.
+- Calcula las cajas como `ceil(área neta × (1 + merma) / rendimiento por caja)` y el subtotal como cajas por precio de caja.
 - Considera puertas y ventanas en el cálculo de las paredes.
 - El informe está maquetado para papel A4 y se puede imprimir o guardar como PDF desde el navegador. En el diálogo, selecciona **Guardar como PDF** y desactiva los encabezados y pies del navegador.
 
@@ -57,11 +75,25 @@ Está construida con React, Vite y Three.js. No requiere servidor ni base de dat
 
 ## Origen de los materiales
 
-El catálogo reúne tres tipos de materiales:
+El catálogo reúne los 300 productos de `public/productos.json`, más tres tipos de materiales complementarios:
 
-1. **Colección digital:** patrones generados por código, como madera, mármol, espiga, hexágonos, hidráulicos, mosaicos, subway, ladrillo, cemento, pizarra, damero y superficies lisas. Su definición está en [`src/lib/texturas/catalogoGenerado.js`](./src/lib/texturas/catalogoGenerado.js).
-2. **Imágenes de fábrica:** productos cargados desde `public/texturas/pisos` y `public/texturas/paredes`, con sus datos en `public/texturas/datos.csv`.
-3. **Materiales propios:** los que se agregan en la interfaz; se guardan en IndexedDB del navegador y se pueden respaldar como archivo JSON.
+1. **Productos:** 150 pisos y 150 paredes importados desde `data/productos_limpio_300.xlsx`. El JSON conserva código, formato, rendimiento, precios, color, estilo y ambientes recomendados.
+2. **Colección digital:** patrones generados por código, como madera, mármol, espiga, hexágonos, hidráulicos, mosaicos, subway, ladrillo, cemento, pizarra, damero y superficies lisas. Su definición está en [`src/lib/texturas/catalogoGenerado.js`](./src/lib/texturas/catalogoGenerado.js).
+3. **Imágenes de fábrica:** productos cargados desde `public/texturas/pisos` y `public/texturas/paredes`, con sus datos en `public/texturas/datos.csv`.
+4. **Materiales propios:** los que se agregan en la interfaz; se guardan en IndexedDB del navegador y se pueden respaldar como archivo JSON.
+5. **Mapas PBR CC0:** texturas locales de color, normal OpenGL y roughness para madera, mármol, cemento, piedra, azulejos y enlucido. Se asignan por estilo y color, con fallback procedural si un mapa no carga.
+
+## Texturas PBR locales
+
+Los mapas 1K-JPG de Poly Haven y ambientCG se descargan al proyecto; el simulador no consulta esos sitios en tiempo de ejecución. La textura de color se tiñe con el color del producto, los mapas normal y roughness se aplican como datos lineales y la repetición sigue el formato real de cada pieza. Las juntas de fragua se conservan sobre los mapas. Los materiales de pared pintada/enlucida también usan mapas PBR.
+
+```powershell
+npm run texturas:pbr
+```
+
+El importador consulta las API oficiales, continúa si falla una textura y muestra un resumen de lo que faltó. Las imágenes se comprimen en JPG y el total de mapas no puede superar 25 MB. Los autores y enlaces están en [`assets/texturas/CREDITOS.md`](./assets/texturas/CREDITOS.md). Las fotografías originales de fábrica permanecen separadas: sus imágenes optimizadas y precios siguen registrados en `public/texturas/datos.csv`.
+
+El importador usa `sharp`, que ya figura como dependencia opcional del proyecto. Si no está instalado en tu plataforma, ejecuta `npm install sharp`.
 
 ## Requisitos e instalación
 
@@ -83,11 +115,15 @@ Vite mostrará una dirección local, normalmente <http://localhost:5173>. Ábrel
 |---|---|
 | `npm run dev` | Genera el catálogo de imágenes y arranca el servidor de desarrollo. |
 | `npm run catalogo` | Actualiza `public/catalogo-imagenes.json` usando las imágenes y los datos actuales. |
+| `npm run productos` | Regenera `public/productos.json` desde `data/productos_limpio_300.xlsx` (Python 3, sin dependencias externas). |
+| `npm run texturas:pbr` | Descarga y comprime los mapas PBR CC0 en `assets/texturas/` y actualiza créditos y manifiesto. |
 | `npm run optimizar` | Convierte las imágenes de `texturas-originales` a WebP, crea miniaturas y actualiza el catálogo. |
 | `npm run build` | Genera el catálogo y compila el sitio en `dist/`. |
 | `npm run preview` | Sirve localmente la compilación existente en `dist/`. Ejecuta primero `npm run build`. |
 
 Si solo cambiaste filas de `public/texturas/datos.csv`, ejecuta `npm run catalogo`; no hace falta volver a optimizar las imágenes. `npm run dev` y `npm run build` también generan el catálogo al iniciarse.
+
+Para actualizar la base de productos, reemplaza el Excel dentro de `data/` y ejecuta `npm run productos`. El importador valida que haya exactamente 150 pisos y 150 paredes, códigos únicos y valores utilizables antes de guardar el JSON.
 
 El optimizador necesita `sharp`. Se instala como dependencia opcional con `npm install`. Si el comando informa que no está disponible, instálalo con:
 
@@ -181,10 +217,10 @@ El generador produce `public/catalogo-imagenes.json`; **no edites ese archivo ma
 - Se cuentan piezas completas y piezas de borde que requieren corte, considerando el grosor de la junta.
 - La opción **Reutilizar los recortes** estima el reaprovechamiento de sobrantes y descuenta 3 mm por corte. Desactívala cuando el patrón no permita reutilizar piezas.
 - **Girar 90°** compara las dos orientaciones y elige la que necesita menos piezas. Úsalo solo en diseños que se vean bien girados.
-- El margen de seguridad se aplica a las piezas estimadas y el total se redondea a cajas completas.
+- Para productos con rendimiento por caja, las cajas se calculan como `ceil(área neta × (1 + merma) / rendimiento por caja)`; para materiales antiguos sin ese dato se usa el conteo estimado de piezas.
 - Las puertas y ventanas descuentan solo piezas enteras; es una estimación conservadora. No se dibujan en el modelo 3D.
 - Los patrones en espiga y hexagonales se estiman por área con porcentajes de corte propios del diseño.
-- El informe separa el desperdicio por cortes del excedente debido al margen y a las piezas sobrantes de las cajas compradas.
+- El informe separa el desperdicio por cortes del excedente debido a la merma y a las piezas sobrantes de las cajas compradas.
 - El costo por metro cuadrado del catálogo se deriva del precio de la caja y el área que cubren sus piezas.
 
 Las condiciones reales de instalación, la forma del cuarto, la orientación del patrón y los cortes pueden cambiar el resultado.
@@ -229,6 +265,7 @@ La aplicación utiliza rutas con `#` y una base relativa, por lo que funciona en
 ```text
 public/
   catalogo-imagenes.json       Catálogo de imágenes generado
+  productos.json               Catálogo limpio importado del Excel
   texturas/
     datos.csv                  Precio, caja, marca y acabado
     pisos/                     Imágenes de piso y miniaturas
@@ -238,6 +275,7 @@ texturas-originales/
   paredes/
 scripts/
   generar-catalogo.mjs         Lee imágenes y datos.csv
+  importar_productos.py        Importa Productos desde el Excel
   optimizar-imagenes.mjs       Convierte originales a WebP
 src/
   components/                  Componentes de interfaz y modelo 3D
