@@ -22,6 +22,8 @@ Está construida con React, Vite y Three.js. No requiere servidor ni base de dat
 ### Modelo 3D
 
 - Visualiza un cuarto y cambia sus medidas de largo, ancho y alto.
+- Elige entre 12 presets de sala, baño, cocina y dormitorio, o introduce medidas personalizadas. Cada preset carga puertas, ventanas, mobiliario y su altura de revestimiento.
+- Muestra el área neta de piso y de pared revestida en el simulador.
 - Alterna entre una vista de esquina con dos paredes y una vista de cuatro paredes.
 - Gira la vista con el mouse o el dedo.
 - Selecciona materiales distintos para el piso y las paredes.

@@ -1,31 +1,56 @@
 // Estado compartido entre las 3 páginas: lo elegido en el modelo 3D llega directo a Costos.
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { HABITACIONES } from '../lib/habitaciones.js';
 
 export const PAREDES = ['fondo', 'izquierda', 'derecha', 'frente'];
 export const NOMBRE_PARED = { fondo: 'Fondo', izquierda: 'Izquierda', derecha: 'Derecha', frente: 'Frente' };
 
+function aberturasDePreset(id, preset) {
+  return [...preset.puertas, ...preset.ventanas].map((abertura, index) => ({
+    ...abertura,
+    id: `${id}-${abertura.tipo}-${index + 1}`,
+  }));
+}
+
 export const useStore = create(
   persist(
     (set) => ({
-      room: { ancho: 3.5, largo: 4.5, alto: 2.6 }, // metros
+      room: { ancho: 3.8, largo: 4.5, alto: 2.6 }, // metros
       ambiente: 'Sala',
+      habitacionId: 'S2',
       vista: '2', // '2' = 2 paredes (esquina), '4' = 4 paredes con corte automático
       pisoId: 'producto-cer0021',
       paredId: 'producto-cer0223',
       junta: { mm: 3, color: '#d9d5cd' },
       zocalo: { cm: 10, color: '#f1eee8' },
       pintura: '#ece6da',
-      enchape: { completo: true, m: 1.2 },
+      enchape: { completo: false, m: 0.6 },
       giroPiso: false,
       giroPared: false,
-      revestidas: { fondo: true, izquierda: true, derecha: true, frente: true },
+      revestidas: { fondo: false, izquierda: false, derecha: false, frente: false },
       calc: { margen: 5, reutilizar: true, girar: false },
-      aberturas: [], // {id, tipo, pared, ancho, alto, alzado, cantidad}
+      aberturas: aberturasDePreset('S2', HABITACIONES.S2), // {id, tipo, pared, ancho, alto, alzado, cantidad}
       captura: null,
 
-      setRoom: (p) => set((s) => ({ room: { ...s.room, ...p } })),
+      setRoom: (p) => set((s) => ({ room: { ...s.room, ...p }, habitacionId: 'personalizado' })),
       setAmbiente: (ambiente) => set({ ambiente }),
+      setHabitacion: (id) => {
+        if (id === 'personalizado') {
+          set({ habitacionId: id });
+          return;
+        }
+        const preset = HABITACIONES[id];
+        if (!preset) throw new Error(`No existe el preset de habitación "${id}".`);
+        set({
+          habitacionId: id,
+          ambiente: preset.ambiente,
+          room: { ancho: preset.ancho, largo: preset.largo, alto: preset.alto },
+          aberturas: aberturasDePreset(id, preset),
+          enchape: { completo: Boolean(preset.revestimientoCompleto), m: preset.alturaRevestimiento },
+          revestidas: preset.revestidas,
+        });
+      },
       setVista: (vista) => set({ vista }),
       setPiso: (pisoId) => set({ pisoId }),
       setPared: (paredId) => set({ paredId }),
@@ -50,6 +75,10 @@ export const useStore = create(
     }),
     {
       name: 'modelo3d-config-v1',
+      version: 2,
+      migrate: (persistido, version) => (version < 2
+        ? { ...persistido, habitacionId: 'personalizado', ambiente: persistido.ambiente || 'Sala' }
+        : persistido),
       partialize: (s) => {
         const { captura, ...resto } = s;
         return Object.fromEntries(Object.entries(resto).filter(([, v]) => typeof v !== 'function'));

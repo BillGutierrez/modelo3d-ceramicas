@@ -1,4 +1,4 @@
-import { Suspense, useRef, useState } from 'react';
+import { Suspense, useMemo, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import * as THREE from 'three';
 import { Link } from 'react-router-dom';
@@ -8,14 +8,21 @@ import PanelControles from '../components/PanelControles.jsx';
 import { useStore } from '../store/useStore.js';
 import { useMaterial } from '../store/useCatalogo.js';
 import { etiquetaMedida } from '../lib/medidas.js';
+import { calcularInforme } from '../lib/calculos.js';
 
 export default function Modelo3D() {
   const ctx = useRef(null);
   const [aviso, setAviso] = useState('');
-  const room = useRef(useStore.getState().room).current;
+  const s = useStore();
+  const { room } = s;
   const setCaptura = useStore((s) => s.setCaptura);
-  const piso = useMaterial(useStore((s) => s.pisoId));
-  const pared = useMaterial(useStore((s) => s.paredId));
+  const piso = useMaterial(s.pisoId);
+  const pared = useMaterial(s.paredId);
+  const informe = useMemo(() => calcularInforme({
+    room, piso, pared, revestidas: s.revestidas, zocalo: s.zocalo, enchape: s.enchape,
+    aberturas: s.aberturas, calc: s.calc, junta: s.junta,
+  }), [room, piso, pared, s.revestidas, s.zocalo, s.enchape, s.aberturas, s.calc, s.junta]);
+  const areaParedNeta = informe.superficies.find((superficie) => superficie.tipoSuperficie === 'pared')?.areaNetaM2 || 0;
 
   const d = (room.ancho + room.largo) * 0.55;
   // en pantallas angostas la cámara se aleja para que el cuarto quepa
@@ -45,10 +52,14 @@ export default function Modelo3D() {
           </Suspense>
         </Canvas>
 
-        <div className="pointer-events-none absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] space-y-1 lg:bottom-auto lg:top-3 lg:max-w-[60%]">
+        <div className="pointer-events-none absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] space-y-1 lg:bottom-auto lg:top-16 lg:max-w-[60%]">
           <div className="pointer-events-auto rounded-md bg-white/90 px-3 py-2 text-xs shadow-sm backdrop-blur">
             <div><span className="text-plano-500">Piso: </span><span className="font-medium">{piso ? `${piso.nombre} · ${etiquetaMedida(piso)}` : '—'}</span></div>
             <div><span className="text-plano-500">Pared: </span><span className="font-medium">{pared ? `${pared.nombre} · ${etiquetaMedida(pared)}` : '—'}</span></div>
+          </div>
+          <div className="pointer-events-auto rounded-md bg-plano-900/90 px-3 py-2 text-[11px] text-white shadow backdrop-blur">
+            <div className="font-semibold tracking-wide">ÁREA NETA</div>
+            <div>Piso: {informe.areaPisoM2.toFixed(2)} m² · Pared revestida: {areaParedNeta.toFixed(2)} m²</div>
           </div>
         </div>
         <div className="absolute right-3 top-3 flex gap-2">

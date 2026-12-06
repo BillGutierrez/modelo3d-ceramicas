@@ -1,6 +1,7 @@
 // Panel derecho: medidas del cuarto en tiempo real, vista, juntas, zócalo, pintura y orientación.
 import Slider from './Slider.jsx';
 import ParedesToggle from './ParedesToggle.jsx';
+import SelectorHabitacion from './SelectorHabitacion.jsx';
 import { useStore } from '../store/useStore.js';
 
 function Segmentado({ valor, opciones, onChange, etiqueta }) {
@@ -28,10 +29,13 @@ function Interruptor({ etiqueta, valor, onChange }) {
 export default function PanelControles() {
   const s = useStore();
   const { room, setRoom } = s;
+  const revestidas = Object.values(s.revestidas).some(Boolean);
   return (
     <div className="h-full overflow-y-auto bg-white">
+      <SelectorHabitacion />
+
       <section className="seccion">
-        <h3>Medidas del cuarto</h3>
+        <h3>{s.habitacionId === 'personalizado' ? 'Medidas personalizadas' : 'Medidas del preset'}</h3>
         <Slider etiqueta="Largo" valor={room.largo} min={1} max={12} paso={0.05} unidad="m" decimales={2} onChange={(v) => setRoom({ largo: v })} />
         <Slider etiqueta="Ancho" valor={room.ancho} min={1} max={12} paso={0.05} unidad="m" decimales={2} onChange={(v) => setRoom({ ancho: v })} />
         <Slider etiqueta="Alto" valor={room.alto} min={2} max={4.5} paso={0.05} unidad="m" decimales={2} onChange={(v) => setRoom({ alto: v })} />
@@ -69,17 +73,23 @@ export default function PanelControles() {
 
       <section className="seccion">
         <h3>Cerámica en la pared</h3>
-        <Interruptor etiqueta="Hasta el techo" valor={s.enchape.completo} onChange={(v) => s.setEnchape({ completo: v })} />
-        {!s.enchape.completo && (
+        <Interruptor etiqueta="Revestir paredes (opcional)" valor={revestidas} onChange={(valor) => {
+          ['fondo', 'izquierda', 'derecha', 'frente'].forEach((pared) => s.setRevestida(pared, valor));
+          if (valor && s.enchape.m < 0.3) s.setEnchape({ completo: false, m: 0.6 });
+        }} />
+        {revestidas && <>
+          <Interruptor etiqueta="Hasta el techo" valor={s.enchape.completo} onChange={(v) => s.setEnchape({ completo: v })} />
+          {!s.enchape.completo && (
           <div className="mt-2">
             <Slider etiqueta="Altura de la cerámica" valor={Math.min(s.enchape.m, room.alto)} min={0.3} max={room.alto} paso={0.05} unidad="m" decimales={2} onChange={(v) => s.setEnchape({ m: v })} />
             <p className="text-xs text-plano-500">Sobre esa altura la pared va pintada.</p>
           </div>
-        )}
+          )}
         <div className="mt-3 border-t border-plano-200 pt-3">
           <div className="etiqueta mb-2">Paredes con cerámica</div>
           <ParedesToggle />
         </div>
+        </>}
       </section>
 
       <section className="seccion">
