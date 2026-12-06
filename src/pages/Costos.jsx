@@ -32,17 +32,18 @@ function BloqueSuperficie({ r }) {
         <Fila k="Área a cubrir (sin puertas ni ventanas)" v={`${fmt(r.areaNetaM2)} m²`} />
         {r.areaAberturasM2 > 0 && <Fila k="Descontado por puertas y ventanas" v={`${fmt(r.areaAberturasM2)} m²`} />}
         <Fila k="Piezas necesarias (con cortes)" v={fmt(r.piezasGrilla, 0)} />
-        <Fila k={`Con margen de seguridad`} v={fmt(r.piezasConMargen, 0)} />
+        <Fila k="Piezas necesarias con merma" v={fmt(r.piezasConMargen, 0)} />
         <Fila k="Cajas a comprar" v={fmt(r.cajas, 0)} fuerte />
         <Fila k={`Piezas sobrantes en cajas`} v={fmt(r.sobrantesEnCaja, 0)} />
         <Fila k={`Precio por caja`} v={m.precioCaja > 0 ? dinero(m.precioCaja) : 'Sin precio'} />
-        <Fila k="Costo" v={dinero(r.costo)} fuerte />
+        <Fila k={`Merma aplicada`} v={`${fmt(r.mermaPct, 0)} %`} />
+        <Fila k="Subtotal" v={dinero(r.costo)} fuerte />
       </dl>
       <div className="mt-3 rounded-md bg-plano-50 p-3 text-sm">
         <div className="mb-1 font-medium">Desperdicio</div>
         <dl>
           <Fila k="Por cortes de borde" v={`${fmt(r.desperdicioCorteM2)} m²`} />
-          <Fila k="Por margen y piezas sobrantes de caja" v={`${fmt(r.excedenteM2)} m²`} />
+          <Fila k="Por merma y piezas sobrantes de caja" v={`${fmt(r.excedenteM2)} m²`} />
           <Fila k="Total" v={`${fmt(r.desperdicioTotalM2)} m² (${fmt(r.desperdicioPct, 1)} % de lo comprado)`} fuerte />
         </dl>
       </div>
@@ -93,7 +94,13 @@ export default function Costos() {
         <aside className="no-print space-y-4 lg:sticky lg:top-6 lg:self-start">
           <div className="rounded-lg border border-plano-200 bg-white p-4">
             <h2 className="mb-3 text-sm font-semibold">Cálculo</h2>
-            <Slider etiqueta="Margen de seguridad" valor={s.calc.margen} min={0} max={20} paso={1} unidad="%" decimales={0} onChange={(v) => s.setCalc({ margen: v })} />
+            <label className="mb-3 block text-sm text-plano-700">
+              <span className="mb-1.5 block">Merma</span>
+              <select className="campo" aria-label="Merma" value={s.calc.margen} onChange={(e) => s.setCalc({ margen: Number(e.target.value) })}>
+                {[5, 10, 15].map((valor) => <option key={valor} value={valor}>{valor} %</option>)}
+              </select>
+              <span className="mt-1 block text-xs text-plano-500">Se aplica al área requerida antes de redondear a cajas completas.</span>
+            </label>
             <Slider etiqueta="Grosor de junta" valor={s.junta.mm} min={0} max={8} paso={0.5} unidad="mm" onChange={(v) => s.setJunta({ mm: v })} />
             <label className="mt-3 flex cursor-pointer items-start gap-2 text-sm text-plano-700">
               <input type="checkbox" className="mt-0.5 h-4 w-4 accent-cobalto-600" checked={s.calc.reutilizar} onChange={(e) => s.setCalc({ reutilizar: e.target.checked })} />
@@ -209,7 +216,7 @@ export default function Costos() {
           </div>
 
           <footer className="report-method mt-5 space-y-1 text-xs text-plano-500">
-            <p>Método: se cuentan las piezas enteras que caben por fila y columna (considerando la junta) y las piezas de borde que hay que cortar. Con «reutilizar recortes», el sobrante de una pieza cortada se usa en la siguiente fila (descontando 3 mm por corte). El margen de seguridad se aplica al total de piezas y luego se redondea a cajas completas.</p>
+            <p>Método: se cuentan las piezas enteras que caben por fila y columna (considerando la junta) y las piezas de borde que hay que cortar. Con «reutilizar recortes», el sobrante de una pieza cortada se usa en la siguiente fila (descontando 3 mm por corte). Para productos con rendimiento, las cajas se calculan con el área neta, la merma seleccionada y el rendimiento por caja; luego se redondean a cajas completas.</p>
             <p>Puertas y ventanas descuentan solo piezas enteras (estimación conservadora). Los diseños en espiga y hexagonales se estiman por área con un porcentaje propio de corte. Es una estimación de referencia: el maestro de obra puede ajustarla según el corte real.</p>
           </footer>
         </article>

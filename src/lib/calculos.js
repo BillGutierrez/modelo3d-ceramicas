@@ -68,7 +68,7 @@ function resumenSuperficie(nombre, mat, piezasGrilla, areaBrutaM2, areaAberturas
   const desperdicioTotal = desperdicioCorte + excedente;
   return {
     nombre, mat, areaBrutaM2, areaAberturasM2, areaNetaM2: areaNeta,
-    piezasGrilla, piezasConMargen: conMargen, cajas, piezasCompradas: compradas,
+    piezasGrilla, piezasConMargen: conMargen, mermaPct: margenPct, cajas, piezasCompradas: compradas,
     sobrantesEnCaja: compradas - conMargen,
     costo: cajas * (mat.precioCaja || 0),
     desperdicioCorteM2: desperdicioCorte, excedenteM2: excedente, desperdicioTotalM2: desperdicioTotal,

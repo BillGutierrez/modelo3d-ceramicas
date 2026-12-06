@@ -79,17 +79,37 @@ export const useStore = create(
     }),
     {
       name: 'modelo3d-config-v1',
-      version: 2,
-      migrate: (persistido, version) => (version < 2
-        ? {
-          ...persistido,
-          habitacionId: 'personalizado',
-          ambiente: persistido.ambiente || 'Sala',
-          vista: ['2', '4'].includes(persistido.vista) ? 'axo' : persistido.vista || 'axo',
-          iluminacion: 'dia',
-          compararOriginal: false,
+      version: 3,
+      migrate: (persistido, version) => {
+        let estado = persistido;
+        if (version < 2) {
+          estado = {
+            ...estado,
+            habitacionId: 'personalizado',
+            ambiente: estado.ambiente || 'Sala',
+            vista: ['2', '4'].includes(estado.vista) ? 'axo' : estado.vista || 'axo',
+            iluminacion: 'dia',
+            compararOriginal: false,
+          };
         }
-        : persistido),
+        if (version < 3) {
+          const margenGuardado = Number(estado.calc && estado.calc.margen);
+          const opciones = [5, 10, 15];
+          const margen = opciones.includes(margenGuardado)
+            ? margenGuardado
+            : opciones.reduce((cercano, opcion) => (
+              Math.abs(opcion - (Number.isFinite(margenGuardado) ? margenGuardado : 5))
+                < Math.abs(cercano - (Number.isFinite(margenGuardado) ? margenGuardado : 5))
+                ? opcion
+                : cercano
+            ), 5);
+          estado = {
+            ...estado,
+            calc: { reutilizar: true, girar: false, ...(estado.calc || {}), margen },
+          };
+        }
+        return estado;
+      },
       partialize: (s) => {
         const { captura, ...resto } = s;
         return Object.fromEntries(Object.entries(resto).filter(([, v]) => typeof v !== 'function'));

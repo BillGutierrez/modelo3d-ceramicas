@@ -45,7 +45,8 @@ Está construida con React, Vite y Three.js. No requiere servidor ni base de dat
 ### Informe de costos
 
 - Resume áreas, piezas, cajas, costos y desperdicio estimado para el piso y las paredes revestidas.
-- Permite configurar margen de seguridad, grosor de junta, reutilización de recortes y giro de piezas.
+- Permite elegir una merma de 5 %, 10 % o 15 %, además del grosor de junta, la reutilización de recortes y el giro de piezas.
+- Calcula las cajas como `ceil(área neta × (1 + merma) / rendimiento por caja)` y el subtotal como cajas por precio de caja.
 - Considera puertas y ventanas en el cálculo de las paredes.
 - El informe está maquetado para papel A4 y se puede imprimir o guardar como PDF desde el navegador. En el diálogo, selecciona **Guardar como PDF** y desactiva los encabezados y pies del navegador.
 
@@ -189,10 +190,10 @@ El generador produce `public/catalogo-imagenes.json`; **no edites ese archivo ma
 - Se cuentan piezas completas y piezas de borde que requieren corte, considerando el grosor de la junta.
 - La opción **Reutilizar los recortes** estima el reaprovechamiento de sobrantes y descuenta 3 mm por corte. Desactívala cuando el patrón no permita reutilizar piezas.
 - **Girar 90°** compara las dos orientaciones y elige la que necesita menos piezas. Úsalo solo en diseños que se vean bien girados.
-- El margen de seguridad se aplica a las piezas estimadas y el total se redondea a cajas completas.
+- Para productos con rendimiento por caja, las cajas se calculan como `ceil(área neta × (1 + merma) / rendimiento por caja)`; para materiales antiguos sin ese dato se usa el conteo estimado de piezas.
 - Las puertas y ventanas descuentan solo piezas enteras; es una estimación conservadora. No se dibujan en el modelo 3D.
 - Los patrones en espiga y hexagonales se estiman por área con porcentajes de corte propios del diseño.
-- El informe separa el desperdicio por cortes del excedente debido al margen y a las piezas sobrantes de las cajas compradas.
+- El informe separa el desperdicio por cortes del excedente debido a la merma y a las piezas sobrantes de las cajas compradas.
 - El costo por metro cuadrado del catálogo se deriva del precio de la caja y el área que cubren sus piezas.
 
 Las condiciones reales de instalación, la forma del cuarto, la orientación del patrón y los cortes pueden cambiar el resultado.

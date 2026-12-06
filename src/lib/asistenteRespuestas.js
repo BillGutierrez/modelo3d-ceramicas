@@ -15,8 +15,8 @@ const INTENCIONES = [
     ruta: 'modelo',
   },
   {
-    grupos: [['margen', 'seguridad', 'extra', 'adicional', 'porcentaje de reserva', 'sobrante'], ['calculo', 'caja', 'compra', 'piezas', 'material', 'cambiar', 'ajustar', 'aumentar', 'disminuir', 'subir', 'bajar', 'que es', 'que significa', 'para que sirve', 'como se usa', 'configurar']],
-    texto: 'En «Costos», cambia «Margen de seguridad» para agregar un porcentaje de reserva a la cantidad de piezas. Luego el cálculo redondea a cajas completas.',
+    grupos: [['merma', 'margen', 'seguridad', 'extra', 'adicional', 'porcentaje de reserva', 'sobrante'], ['calculo', 'caja', 'compra', 'piezas', 'material', 'cambiar', 'ajustar', 'aumentar', 'disminuir', 'subir', 'bajar', 'que es', 'que significa', 'para que sirve', 'como se usa', 'configurar']],
+    texto: 'En «Costos», selecciona una merma del 5 %, 10 % o 15 %. Se aplica al área requerida y luego se redondea a cajas completas.',
     ruta: 'costos',
   },
   {
