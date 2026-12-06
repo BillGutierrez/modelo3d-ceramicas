@@ -90,13 +90,14 @@ diffuseColor.rgb = mix(diffuseColor.rgb, uGroutColor, max(groutX, groutY) * uPbr
   useEffect(() => {
     if (!material) return undefined;
     let cancelado = false;
-    obtenerTextura(material, junta, maxAnisotropia).then(({ tex, mapas, modulo, pbr }) => {
+    obtenerTextura(material, junta, maxAnisotropia).then(({ tex, mapas, modulo, pbr, tint }) => {
       if (cancelado) return;
       textura.current = { tex, modulo, pbr };
       mat3.map = pbr ? mapas.color : tex;
       mat3.normalMap = pbr ? mapas.normal : null;
       mat3.roughnessMap = pbr ? mapas.roughness : null;
-      mat3.color.set(pbr ? (material.colorHex || '#ffffff') : '#ffffff');
+      if (pbr && tint) mat3.color.setRGB(tint[0], tint[1], tint[2], THREE.LinearSRGBColorSpace);
+      else mat3.color.set('#ffffff');
       uniforms.uPbrMode.value = pbr ? 1 : 0;
       uniforms.uGroutColor.value.set(junta.color);
       mat3.needsUpdate = true;
@@ -181,6 +182,7 @@ export function Lisa({
       material3d.map = mapas.color;
       material3d.normalMap = mapas.normal;
       material3d.roughnessMap = mapas.roughness;
+      material3d.color.setRGB(perfil.tint[0], perfil.tint[1], perfil.tint[2], THREE.LinearSRGBColorSpace);
       material3d.needsUpdate = true;
       invalidate();
     }).catch((error) => console.error('No se pudieron cargar las texturas PBR del enlucido:', error));

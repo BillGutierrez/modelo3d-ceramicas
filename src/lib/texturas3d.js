@@ -26,7 +26,7 @@ export function obtenerTextura(mat, junta, anisotropia = 8) {
     if (perfil) {
       try {
         const mapas = await cargarMapasPbr(perfil, anisotropia);
-        return { mapas, modulo: moduloCm(mat), pbr: true };
+        return { mapas, modulo: moduloCm(mat), pbr: true, tint: perfil.tint };
       } catch (error) {
         console.error(`No se pudieron cargar los mapas PBR de ${perfil.label}; se usará la textura procedural:`, error);
       }
