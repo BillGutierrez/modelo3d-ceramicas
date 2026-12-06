@@ -8,6 +8,7 @@ Está construida con React, Vite y Three.js. No requiere servidor ni base de dat
 
 - [Funciones](#funciones)
 - [Origen de los materiales](#origen-de-los-materiales)
+- [Texturas PBR locales](#texturas-pbr-locales)
 - [Requisitos e instalación](#requisitos-e-instalación)
 - [Ejecución y comandos](#ejecución-y-comandos)
 - [Cómo usar la aplicación](#cómo-usar-la-aplicación)
@@ -80,6 +81,19 @@ El catálogo reúne los 300 productos de `public/productos.json`, más tres tipo
 2. **Colección digital:** patrones generados por código, como madera, mármol, espiga, hexágonos, hidráulicos, mosaicos, subway, ladrillo, cemento, pizarra, damero y superficies lisas. Su definición está en [`src/lib/texturas/catalogoGenerado.js`](./src/lib/texturas/catalogoGenerado.js).
 3. **Imágenes de fábrica:** productos cargados desde `public/texturas/pisos` y `public/texturas/paredes`, con sus datos en `public/texturas/datos.csv`.
 4. **Materiales propios:** los que se agregan en la interfaz; se guardan en IndexedDB del navegador y se pueden respaldar como archivo JSON.
+5. **Mapas PBR CC0:** texturas locales de color, normal OpenGL y roughness para madera, mármol, cemento, piedra, azulejos y enlucido. Se asignan por estilo y color, con fallback procedural si un mapa no carga.
+
+## Texturas PBR locales
+
+Los mapas 1K-JPG de Poly Haven y ambientCG se descargan al proyecto; el simulador no consulta esos sitios en tiempo de ejecución. La textura de color se tiñe con el color del producto, los mapas normal y roughness se aplican como datos lineales y la repetición sigue el formato real de cada pieza. Las juntas de fragua se conservan sobre los mapas. Los materiales de pared pintada/enlucida también usan mapas PBR.
+
+```powershell
+npm run texturas:pbr
+```
+
+El importador consulta las API oficiales, continúa si falla una textura y muestra un resumen de lo que faltó. Las imágenes se comprimen en JPG y el total de mapas no puede superar 25 MB. Los autores y enlaces están en [`assets/texturas/CREDITOS.md`](./assets/texturas/CREDITOS.md). Las fotografías originales de fábrica permanecen separadas: sus imágenes optimizadas y precios siguen registrados en `public/texturas/datos.csv`.
+
+El importador usa `sharp`, que ya figura como dependencia opcional del proyecto. Si no está instalado en tu plataforma, ejecuta `npm install sharp`.
 
 ## Requisitos e instalación
 
@@ -102,6 +116,7 @@ Vite mostrará una dirección local, normalmente <http://localhost:5173>. Ábrel
 | `npm run dev` | Genera el catálogo de imágenes y arranca el servidor de desarrollo. |
 | `npm run catalogo` | Actualiza `public/catalogo-imagenes.json` usando las imágenes y los datos actuales. |
 | `npm run productos` | Regenera `public/productos.json` desde `data/productos_limpio_300.xlsx` (Python 3, sin dependencias externas). |
+| `npm run texturas:pbr` | Descarga y comprime los mapas PBR CC0 en `assets/texturas/` y actualiza créditos y manifiesto. |
 | `npm run optimizar` | Convierte las imágenes de `texturas-originales` a WebP, crea miniaturas y actualiza el catálogo. |
 | `npm run build` | Genera el catálogo y compila el sitio en `dist/`. |
 | `npm run preview` | Sirve localmente la compilación existente en `dist/`. Ejecuta primero `npm run build`. |

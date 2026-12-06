@@ -46,7 +46,8 @@ function Pared({
         if (tramo.tipo === 'ceramica') {
           return <Superficie key={`${id}-c`} material={material} ancho={largo} alto={h} position={pos} side={THREE.DoubleSide} giro={giro} junta={juntaDeb} />;
         }
-        return <Lisa key={`${id}-${tramo.tipo}`} ancho={largo} alto={h} position={pos} side={THREE.DoubleSide} color={tramo.tipo === 'zocalo' ? zocalo.color : pintura} />;
+        return <Lisa key={`${id}-${tramo.tipo}`} ancho={largo} alto={h} position={pos} side={THREE.DoubleSide}
+          color={tramo.tipo === 'zocalo' ? zocalo.color : pintura} texturaPbr={tramo.tipo === 'pintura' && !original} />;
       })}
       <Aberturas aberturas={aberturas} pared={id} interior={interior} />
     </group>
