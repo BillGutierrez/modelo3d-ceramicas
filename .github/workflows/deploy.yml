@@ -1,8 +1,8 @@
-# Publica automáticamente en GitHub Pages cada vez que subes cambios a la rama main.
+# Publica en GitHub Pages al subir cambios a main o a la rama de diseño.
 # En GitHub: Settings > Pages > Source = "GitHub Actions".
 name: Publicar
 on:
-  push: { branches: [main] }
+  push: { branches: [main, 'fix/texture-preview-alignment'] }
   workflow_dispatch:
 permissions: { contents: read, pages: write, id-token: write }
 concurrency: { group: pages, cancel-in-progress: true }
