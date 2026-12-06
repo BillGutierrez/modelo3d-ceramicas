@@ -84,7 +84,6 @@ export function calcularTotalesCotizacion(subtotal, preciosIncluyenIgv) {
 }
 
 export async function generarPdfCotizacion(datos, filasTabla = datos.informe.superficies) {
-  if (!datos.captura) throw new Error('Guarda una vista del modelo antes de generar la cotización.');
   await cargarDependencias();
 
   const { jsPDF } = window.jspdf;
@@ -150,7 +149,14 @@ export async function generarPdfCotizacion(datos, filasTabla = datos.informe.sup
 
   pdf.setDrawColor(217, 207, 192);
   pdf.roundedRect(14, 98, 102, 57, 1.5, 1.5, 'S');
-  pdf.addImage(datos.captura, 'JPEG', 15, 99, 100, 55, undefined, 'FAST');
+  if (datos.captura) {
+    pdf.addImage(datos.captura, 'JPEG', 15, 99, 100, 55, undefined, 'FAST');
+  } else {
+    pdf.setTextColor(98, 94, 87);
+    pdf.setFont('helvetica', 'normal');
+    pdf.setFontSize(9);
+    pdf.text('Vista 3D no guardada', 65, 128, { align: 'center' });
+  }
   pdf.setTextColor(107, 74, 58);
   pdf.setFont('helvetica', 'bold');
   pdf.setFontSize(7);
@@ -256,6 +262,10 @@ export async function generarPdfCotizacion(datos, filasTabla = datos.informe.sup
     pdf.text('Cotización referencial · E&K Rojitas', 14, 290);
     pdf.text(`Página ${pagina} de ${paginas}`, anchoPagina - 14, 290, { align: 'right' });
   }
-  pdf.save(crearNombreArchivo(cliente.nombre, datos.fecha));
-  return { folio: datos.folio, archivo: crearNombreArchivo(cliente.nombre, datos.fecha), paginas };
+  return {
+    folio: datos.folio,
+    archivo: crearNombreArchivo(cliente.nombre, datos.fecha),
+    paginas,
+    blob: pdf.output('blob'),
+  };
 }

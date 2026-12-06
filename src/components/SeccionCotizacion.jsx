@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { calcularInforme } from '../lib/calculos.js';
 import {
   calcularTotalesCotizacion,
@@ -8,6 +8,7 @@ import {
 import { HABITACIONES } from '../lib/habitaciones.js';
 import { useCatalogo, useMaterial } from '../store/useCatalogo.js';
 import { useStore } from '../store/useStore.js';
+import { WHATSAPP_TIENDA } from '../config.js';
 
 const moneda = (valor) => `S/ ${Number(valor || 0).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const fechaCodigo = (fecha) => `${fecha.getFullYear()}${String(fecha.getMonth() + 1).padStart(2, '0')}${String(fecha.getDate()).padStart(2, '0')}`;
@@ -37,12 +38,15 @@ export default function SeccionCotizacion({ capturar }) {
   const piso = useMaterial(store.pisoId);
   const pared = useMaterial(store.paredId);
   const [cliente, setCliente] = useState({ nombre: '', telefono: '', documento: '' });
-  const [contactoTienda, setContactoTienda] = useState('');
+  const [contactoTienda, setContactoTienda] = useState(WHATSAPP_TIENDA);
   const [vigenciaDias, setVigenciaDias] = useState('7');
   const [preciosIncluyenIgv, setPreciosIncluyenIgv] = useState(false);
   const [generando, setGenerando] = useState(false);
+  const [compartiendo, setCompartiendo] = useState(false);
   const [error, setError] = useState('');
+  const [avisoWhatsApp, setAvisoWhatsApp] = useState('');
   const [resultado, setResultado] = useState(null);
+  const [archivoPdf, setArchivoPdf] = useState(null);
 
   const informe = useMemo(() => calcularInforme({
     room: store.room, piso, pared, revestidas: store.revestidas, zocalo: store.zocalo, enchape: store.enchape,
@@ -51,22 +55,35 @@ export default function SeccionCotizacion({ capturar }) {
   const totales = calcularTotalesCotizacion(informe.total, preciosIncluyenIgv);
   const areaPared = informe.superficies.find((superficie) => superficie.tipoSuperficie === 'pared')?.areaNetaM2 || 0;
   const preset = HABITACIONES[store.habitacionId];
-  const textoWhatsApp = [
-    'Hola, quisiera consultar esta cotización referencial de E&K Rojitas.',
-    `Ambiente: ${store.ambiente} · ${preset?.nombre || 'Personalizado'}.`,
-    `Piso: ${informe.areaPisoM2.toFixed(2)} m² · Pared revestida: ${areaPared.toFixed(2)} m².`,
-    `Total estimado: ${moneda(totales.total)}${resultado ? ` · ${resultado.folio}` : ''}.`,
-    '¿Podrían confirmar stock y precio vigente?',
-  ].join(' ');
   const telefonoWhatsApp = contactoTienda.replace(/\D/g, '');
+  const textoWhatsApp = [
+    `Hola${cliente.nombre.trim() ? `, ${cliente.nombre.trim()}` : ''}. Esta es la cotización que solicitaste de E&K Rojitas.`,
+    `Folio: ${resultado?.folio || 'Cotización de materiales'}.`,
+    `Ambiente: ${store.ambiente} · ${preset?.nombre || 'Personalizado'}.`,
+    ...informe.superficies.map((superficie) => (
+      `${superficie.nombre}: ${superficie.mat.nombre} · ${superficie.cajas} cajas`
+    )),
+    `Total estimado: ${moneda(totales.total)}.`,
+    'Esperamos tu visita y que pronto podamos ayudarte a renovar tu espacio. ¿Podrían confirmar stock y precio vigente?',
+  ].join('\n');
   const urlWhatsApp = `https://wa.me/${telefonoWhatsApp}?text=${encodeURIComponent(textoWhatsApp)}`;
 
-  const cambiarCliente = (campo, valor) => setCliente((actual) => ({ ...actual, [campo]: valor }));
+  useEffect(() => {
+    setResultado(null);
+    setArchivoPdf(null);
+    setAvisoWhatsApp('');
+  }, [cliente, contactoTienda, informe, preciosIncluyenIgv, store.ambiente, store.habitacionId, vigenciaDias]);
+
+  const cambiarCliente = (campo, valor) => {
+    setCliente((actual) => ({ ...actual, [campo]: valor }));
+  };
 
   const generar = async (event) => {
     event.preventDefault();
     setError('');
+    setAvisoWhatsApp('');
     setResultado(null);
+    setArchivoPdf(null);
     if (!cliente.nombre.trim() || !cliente.telefono.trim()) {
       setError('Completa el nombre y el teléfono del cliente para generar la cotización.');
       return;
@@ -86,7 +103,7 @@ export default function SeccionCotizacion({ capturar }) {
 
     setGenerando(true);
     try {
-      const capturaModelo = capturar();
+      const capturaModelo = capturar ? capturar() : store.captura;
       const fechaEmision = new Date();
       const dias = Number(vigenciaDias);
       const folio = siguienteFolio(fechaEmision);
@@ -106,12 +123,75 @@ export default function SeccionCotizacion({ capturar }) {
         pared,
         preciosIncluyenIgv,
       });
-      setResultado(pdf);
+      setArchivoPdf(pdf.blob);
+      setResultado({ folio: pdf.folio, archivo: pdf.archivo, paginas: pdf.paginas });
     } catch (generacionError) {
       setError(generacionError.message || 'No se pudo generar la cotización PDF.');
     } finally {
       setGenerando(false);
     }
+  };
+
+  const descargarPdf = () => {
+    if (!archivoPdf || !resultado) return;
+    const url = URL.createObjectURL(archivoPdf);
+    const enlace = document.createElement('a');
+    enlace.href = url;
+    enlace.download = resultado.archivo;
+    enlace.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  const compartirWhatsApp = async () => {
+    setError('');
+    setAvisoWhatsApp('');
+    if (!archivoPdf || !resultado) {
+      setError('Primero prepara la cotización PDF.');
+      return;
+    }
+    if (telefonoWhatsApp.length < 8 || telefonoWhatsApp.length > 15) {
+      setError('Ingresa el número de WhatsApp de destino con código de país.');
+      return;
+    }
+
+    if (
+      typeof navigator.share === 'function'
+      && typeof navigator.canShare === 'function'
+      && typeof File !== 'undefined'
+    ) {
+      const archivo = new File([archivoPdf], resultado.archivo, { type: 'application/pdf' });
+      let puedeCompartirArchivo = false;
+      try {
+        puedeCompartirArchivo = navigator.canShare({ files: [archivo] });
+      } catch (errorCompatibilidad) {
+        if (errorCompatibilidad.name !== 'TypeError') {
+          setError(`No se pudo comprobar si este navegador comparte archivos: ${errorCompatibilidad.message || 'inténtalo de nuevo.'}`);
+          return;
+        }
+      }
+      if (puedeCompartirArchivo) {
+        setCompartiendo(true);
+        try {
+          await navigator.share({
+            files: [archivo],
+            title: `Cotización ${resultado.folio} · E&K Rojitas`,
+            text: textoWhatsApp,
+          });
+          setAvisoWhatsApp('Se abrió el menú para compartir. Elige WhatsApp y confirma el envío.');
+        } catch (errorCompartir) {
+          if (errorCompartir.name !== 'AbortError') {
+            setError(`No se pudo compartir el archivo: ${errorCompartir.message || 'inténtalo de nuevo.'}`);
+          }
+        } finally {
+          setCompartiendo(false);
+        }
+        return;
+      }
+    }
+
+    descargarPdf();
+    window.open(urlWhatsApp, '_blank', 'noopener,noreferrer');
+    setAvisoWhatsApp('Descargamos el PDF y abrimos WhatsApp con el mensaje listo. Adjunta el archivo descargado antes de enviarlo.');
   };
 
   return (
@@ -131,7 +211,7 @@ export default function SeccionCotizacion({ capturar }) {
             <input className="campo" inputMode="numeric" maxLength={20} value={cliente.documento} onChange={(event) => cambiarCliente('documento', event.target.value)} />
           </label>
           <label className="quote-field">
-            <span>WhatsApp / contacto de tienda <small>Opcional</small></span>
+            <span>WhatsApp de destino <small>Para navegadores que no comparten archivos</small></span>
             <input className="campo" type="tel" autoComplete="tel" maxLength={30} value={contactoTienda} onChange={(event) => setContactoTienda(event.target.value)} />
           </label>
           <label className="quote-field">
@@ -164,18 +244,31 @@ export default function SeccionCotizacion({ capturar }) {
         {resultado && <p className="quote-success" role="status">PDF generado: {resultado.folio} · {resultado.paginas} página(s).</p>}
         <div className="quote-actions">
           <button type="submit" className="btn btn-primario" disabled={generando || cargando}>
-            {generando ? 'Generando PDF…' : 'Generar cotización PDF'}
+            {generando ? 'Preparando PDF…' : 'Preparar cotización PDF'}
           </button>
-          <a className="btn" href={urlWhatsApp} target="_blank" rel="noopener noreferrer">Enviar por WhatsApp</a>
+          {resultado && archivoPdf && (
+            <>
+              <button type="button" className="btn" onClick={descargarPdf}>Descargar PDF</button>
+              <button
+                type="button"
+                className="btn btn-whatsapp"
+                onClick={compartirWhatsApp}
+                disabled={compartiendo}
+              >
+                {compartiendo ? 'Abriendo compartir…' : 'Enviar PDF por WhatsApp'}
+              </button>
+            </>
+          )}
         </div>
+        {avisoWhatsApp && <p className="quote-success" role="status">{avisoWhatsApp}</p>}
         <p className="quote-disclaimer">
-          Cotización referencial; el stock y el precio pueden variar. Compra por cajas completas. La cotización se genera en este navegador.
+          Cotización referencial; el stock y el precio pueden variar. En móviles compatibles se abre el menú del sistema para elegir WhatsApp y el chat. En otros navegadores se descarga el archivo y se abre el número indicado para adjuntarlo manualmente. El PDF se crea en este navegador.
         </p>
         {resultado && <p className="quote-filename">Archivo: {resultado.archivo}</p>}
       </form>
 
       <aside className="quote-side-note">
-        <div className="section-eyebrow">Incluido en el documento</div>
+        <div className="mb-3 text-xs font-semibold uppercase tracking-wide text-cobalto-700">Incluido en el documento</div>
         <ul>
           <li>Identificador consecutivo y vigencia configurable.</li>
           <li>Datos del cliente, habitación y superficies actuales.</li>

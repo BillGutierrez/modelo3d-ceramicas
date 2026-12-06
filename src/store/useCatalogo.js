@@ -103,7 +103,7 @@ export function useMateriales() {
   const fabrica = useCatalogo((s) => s.fabrica);
   const productos = useCatalogo((s) => s.productos);
   const usuario = useCatalogo((s) => s.usuario);
-  return useMemo(() => [...productos, ...CATALOGO_GENERADO, ...CATALOGO_PBR, ...fabrica, ...usuario], [productos, fabrica, usuario]);
+  return useMemo(() => [...fabrica, ...productos, ...CATALOGO_GENERADO, ...CATALOGO_PBR, ...usuario], [productos, fabrica, usuario]);
 }
 
 export function useMaterial(id) {

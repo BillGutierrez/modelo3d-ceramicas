@@ -1,5 +1,6 @@
 // Configuración general de la aplicación
 export const MONEDA = 'S/';
+export const WHATSAPP_TIENDA = '990782288';
 export const MAX_MATERIALES_USUARIO = 50;
 export const TEXTURA_MAX_PX = 1024; // lado máximo del lienzo de cada textura
 export const IMAGEN_SUBIDA_MAX_PX = 1024;

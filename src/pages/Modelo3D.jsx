@@ -7,6 +7,7 @@ import PanelMateriales from '../components/PanelMateriales.jsx';
 import PanelControles from '../components/PanelControles.jsx';
 import SelectorHabitacion from '../components/SelectorHabitacion.jsx';
 import CombinacionesSugeridas from '../components/CombinacionesSugeridas.jsx';
+import PiePagina from '../components/PiePagina.jsx';
 import { useStore } from '../store/useStore.js';
 import { useMaterial } from '../store/useCatalogo.js';
 import { etiquetaMedida } from '../lib/medidas.js';
@@ -217,11 +218,12 @@ export default function Modelo3D() {
           />
           <CombinacionesSugeridas />
         </section>
-        <div className="design-summary">
+        {/* <div className="design-summary">
           <span>Propuesta actual</span>
           <strong>{piso?.nombre || 'Sin piso'} · {pared?.nombre || 'Sin pared'}</strong>
-        </div>
+        </div> */}
       </main>
+      <PiePagina />
     </div>
   );
 }

@@ -9,11 +9,11 @@ import { useStore } from '../store/useStore.js';
 const Miniatura = lazy(() => import('./Miniatura.jsx'));
 
 const PREGUNTAS_RAPIDAS = [
-  '¿Cómo cambio el piso o la pared?',
-  '¿Cómo cambio las medidas del cuarto?',
-  '¿Cómo agrego o edito un material?',
-  '¿Cuántas cajas necesito?',
-  '¿Cómo guardo o imprimo mi diseño?',
+  '¿Cómo cambio los pisos o paredes?',
+  '¿Cómo comparo dos propuestas 3D?',
+  '¿Cómo agrego materiales con imágenes para todos?',
+  '¿Cómo preparo y envío la cotización por WhatsApp?',
+  '¿Cuántas cajas necesito y cuánto cuestan?',
   '¿Qué preguntas puedo hacer?',
 ];
 
@@ -81,7 +81,7 @@ export default function AsistenteAyuda() {
     {
       id: 0,
       rol: 'asistente',
-      texto: '¡Hola! Soy Lia, tu guía para explorar el modelo 3D, los materiales y sus costos. ¿Por dónde empezamos?',
+      texto: '¡Hola! Soy Lia, tu guía para Diseño, Catálogo y Calculadora. También puedo ayudarte a agregar materiales y preparar cotizaciones PDF para compartir por WhatsApp. ¿Qué necesitas?',
       sugerencias: PREGUNTAS_RAPIDAS,
     },
   ]);
@@ -137,13 +137,13 @@ export default function AsistenteAyuda() {
 
   return (
     <>
-      <div className="no-print fixed bottom-4 right-4 z-50 flex flex-col items-end gap-3 max-sm:bottom-3 max-sm:right-3">
+      <div className="assistant-widget no-print fixed bottom-4 right-4 z-50 flex flex-col items-end gap-3">
       {abierto && (
         <section
           role="dialog"
           aria-modal="false"
           aria-labelledby="asistente-titulo"
-          className="flex h-[min(43rem,calc(100vh-7.5rem))] w-[min(26rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-[1.5rem] border border-plano-200 bg-white shadow-[0_24px_70px_rgba(22,32,43,0.22)]"
+          className="assistant-panel flex h-[min(43rem,calc(100vh-7.5rem))] w-[min(26rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-[1.5rem] border border-plano-200 bg-white shadow-[0_24px_70px_rgba(22,32,43,0.22)]"
         >
           <header className="relative shrink-0 overflow-hidden bg-gradient-to-br from-cobalto-700 to-cobalto-600 px-5 pb-5 pt-4 text-white">
             <div className="pointer-events-none absolute -right-8 -top-14 h-40 w-40 rounded-full border border-white/10 bg-white/5" />
@@ -348,7 +348,7 @@ export default function AsistenteAyuda() {
       {!abierto && <button
         type="button"
         onClick={() => setAbierto((valor) => !valor)}
-        className="group flex items-center gap-3 rounded-full border border-white/30 bg-cobalto-600 px-4 py-3 text-white shadow-[0_10px_30px_rgba(31,76,189,0.32)] transition duration-200 hover:-translate-y-0.5 hover:bg-cobalto-700 hover:shadow-[0_14px_34px_rgba(31,76,189,0.38)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cobalto-500/30"
+        className="assistant-toggle group flex items-center gap-3 rounded-full border border-white/30 bg-cobalto-600 px-4 py-3 text-white shadow-[0_10px_30px_rgba(31,76,189,0.32)] transition duration-200 hover:-translate-y-0.5 hover:bg-cobalto-700 hover:shadow-[0_14px_34px_rgba(31,76,189,0.38)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cobalto-500/30"
         aria-expanded={abierto}
         aria-label="Abrir chat con Lia"
       >

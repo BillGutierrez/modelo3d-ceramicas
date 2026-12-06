@@ -5,7 +5,8 @@ import { useStore } from '../store/useStore.js';
 import { useMateriales, useCatalogo } from '../store/useCatalogo.js';
 import { etiquetaMedida, precioM2 } from '../lib/medidas.js';
 import { MONEDA } from '../config.js';
-import { compatibleConAmbiente } from '../lib/productos.js';
+import { compatibleConAmbiente, ordenarImagenesProyectoPrimero } from '../lib/productos.js';
+import { esBillToledo, useHuevoPascua } from '../store/useHuevoPascua.js';
 
 const normalizarBusqueda = (texto) => String(texto || '')
   .normalize('NFD')
@@ -28,20 +29,22 @@ export default function PanelMateriales() {
   const setPared = useStore((s) => s.setPared);
   const setPisoB = useStore((s) => s.setPisoB);
   const setParedB = useStore((s) => s.setParedB);
+  const registrarClicMaterial = useHuevoPascua((s) => s.registrarClic);
   const ambiente = useStore((s) => s.ambiente);
   const [verTodos, setVerTodos] = useState(false);
   const [limite, setLimite] = useState(8);
   const elegido = tipo === 'piso'
     ? (comparacionActiva && propuestaActiva === 'B' ? pisoBId : pisoId)
     : (comparacionActiva && propuestaActiva === 'B' ? paredBId : paredId);
-  const aplicarMaterial = (id) => {
+  const aplicarMaterial = (material) => {
+    registrarClicMaterial(material);
     if (comparacionActiva && propuestaActiva === 'B') {
-      if (tipo === 'piso') setPisoB(id);
-      else setParedB(id);
+      if (tipo === 'piso') setPisoB(material.id);
+      else setParedB(material.id);
       return;
     }
-    if (tipo === 'piso') setPiso(id);
-    else setPared(id);
+    if (tipo === 'piso') setPiso(material.id);
+    else setPared(material.id);
   };
 
   const lista = useMemo(() => {
@@ -49,10 +52,12 @@ export default function PanelMateriales() {
     const encontrados = materiales.filter((m) => m.tipo === tipo && (
       !t || normalizarBusqueda(`${m.nombre} ${m.codigo || ''} ${m.marca || ''}`).includes(t)
     ));
-    const recomendados = encontrados.filter((m) => compatibleConAmbiente(m, ambiente));
-    const otros = encontrados.filter((m) => !compatibleConAmbiente(m, ambiente));
-    const visibles = verTodos || t ? [...recomendados, ...otros] : recomendados;
-    return { recomendados, otros, visibles };
+    const imagenesProyecto = encontrados.filter((m) => m.origen === 'fabrica');
+    const recomendados = encontrados.filter((m) => m.origen !== 'fabrica' && compatibleConAmbiente(m, ambiente));
+    const otros = encontrados.filter((m) => m.origen !== 'fabrica' && !compatibleConAmbiente(m, ambiente));
+    const prioritarios = [...imagenesProyecto, ...recomendados];
+    const visibles = ordenarImagenesProyectoPrimero(verTodos || t ? [...prioritarios, ...otros] : prioritarios);
+    return { imagenesProyecto, recomendados, otros, visibles };
   }, [materiales, tipo, q, ambiente, verTodos]);
 
   useEffect(() => { setLimite(8); }, [tipo, q, ambiente, verTodos]);
@@ -90,10 +95,10 @@ export default function PanelMateriales() {
         </div>
         <input className="campo material-search" placeholder="Buscar nombre, código o marca" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Buscar material" />
         <div className="material-list-meta">
-          <span>{cargando ? 'Cargando…' : `${lista.visibles.length} modelos para ${ambiente}`}</span>
+          <span>{cargando ? 'Cargando…' : `${lista.visibles.length} materiales disponibles`}</span>
           {!q.trim() && (
             <button type="button" className="text-link" onClick={() => setVerTodos((value) => !value)}>
-              {verTodos ? 'Solo recomendados' : `Ver todos (${lista.recomendados.length + lista.otros.length})`}
+              {verTodos ? 'Solo imágenes y recomendaciones' : `Ver todos (${lista.imagenesProyecto.length + lista.recomendados.length + lista.otros.length})`}
             </button>
           )}
         </div>
@@ -111,9 +116,9 @@ export default function PanelMateriales() {
             const sel = m.id === elegido;
             return (
               <li key={m.id}>
-                <div className={`material-option ${sel ? 'is-selected' : ''}`}>
+                <div className={`material-option ${sel ? 'is-selected' : ''}`} data-bill-toledo-target={esBillToledo(m) ? '' : undefined}>
                   <button
-                    onClick={() => aplicarMaterial(m.id)}
+                    onClick={() => aplicarMaterial(m)}
                     aria-pressed={sel}
                     className="material-card"
                   >
@@ -132,7 +137,7 @@ export default function PanelMateriales() {
                   <button
                     type="button"
                     className="material-apply-one"
-                    onClick={() => aplicarMaterial(m.id)}
+                    onClick={() => aplicarMaterial(m)}
                     aria-label={`Aplicar ${m.nombre} a ${tipo}`}
                   >
                     Aplicar a {tipo}
