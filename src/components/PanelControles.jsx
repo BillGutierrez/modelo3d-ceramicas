@@ -1,7 +1,6 @@
 // Panel derecho: medidas del cuarto en tiempo real, vista, juntas, zócalo, pintura y orientación.
 import Slider from './Slider.jsx';
 import ParedesToggle from './ParedesToggle.jsx';
-import SelectorHabitacion from './SelectorHabitacion.jsx';
 import { useStore } from '../store/useStore.js';
 
 function Interruptor({ etiqueta, valor, onChange }) {
@@ -18,17 +17,17 @@ export default function PanelControles() {
   const { room, setRoom } = s;
   const revestidas = Object.values(s.revestidas).some(Boolean);
   return (
-    <div className="h-full overflow-y-auto bg-white">
-      <SelectorHabitacion />
-
-      <section className="seccion">
+    <div className="board-controls">
+      <div className="section-eyebrow">Design controls</div>
+      <h2 className="board-heading">Detalles del ambiente</h2>
+      <section className="board-control-section">
         <h3>{s.habitacionId === 'personalizado' ? 'Medidas personalizadas' : 'Medidas del preset'}</h3>
         <Slider etiqueta="Largo" valor={room.largo} min={1} max={12} paso={0.05} unidad="m" decimales={2} onChange={(v) => setRoom({ largo: v })} />
         <Slider etiqueta="Ancho" valor={room.ancho} min={1} max={12} paso={0.05} unidad="m" decimales={2} onChange={(v) => setRoom({ ancho: v })} />
         <Slider etiqueta="Alto" valor={room.alto} min={2} max={4.5} paso={0.05} unidad="m" decimales={2} onChange={(v) => setRoom({ alto: v })} />
       </section>
 
-      <section className="seccion">
+      <section className="board-control-section">
         <h3>Juntas (lechada)</h3>
         <Slider etiqueta="Grosor" valor={s.junta.mm} min={0} max={8} paso={0.5} unidad="mm" onChange={(v) => s.setJunta({ mm: v })} />
         <div className="flex items-center justify-between">
@@ -37,7 +36,7 @@ export default function PanelControles() {
         </div>
       </section>
 
-      <section className="seccion">
+      <section className="board-control-section">
         <h3>Zócalo y pintura</h3>
         <Slider etiqueta="Alto del zócalo" valor={s.zocalo.cm} min={0} max={20} paso={1} unidad="cm" decimales={0} onChange={(v) => s.setZocalo({ cm: v })} />
         <div className="mb-2 flex items-center justify-between">
@@ -50,7 +49,7 @@ export default function PanelControles() {
         </div>
       </section>
 
-      <section className="seccion">
+      <section className="board-control-section">
         <h3>Cerámica en la pared</h3>
         <Interruptor etiqueta="Revestir paredes (opcional)" valor={revestidas} onChange={(valor) => {
           ['fondo', 'izquierda', 'derecha', 'frente'].forEach((pared) => s.setRevestida(pared, valor));
@@ -71,7 +70,7 @@ export default function PanelControles() {
         </>}
       </section>
 
-      <section className="seccion">
+      <section className="board-control-section">
         <h3>Orientación de las piezas</h3>
         <Interruptor etiqueta="Girar piso 90°" valor={s.giroPiso} onChange={s.setGiroPiso} />
         <Interruptor etiqueta="Girar pared 90°" valor={s.giroPared} onChange={s.setGiroPared} />

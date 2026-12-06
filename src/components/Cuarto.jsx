@@ -116,7 +116,7 @@ export default function Cuarto() {
   const { ancho, largo, alto } = room;
   const preset = HABITACIONES[presetId];
   const variante = preset ? Number(preset.id.slice(-1)) - 1 : 1;
-  const muebles = crearMuebles(ambiente, ancho, largo, variante);
+  const muebles = crearMuebles(ambiente, ancho, largo, variante, preset?.ventana, preset?.ventanas[0]?.offset);
 
   const ladosVisibles = useMemo(() => (
     vista === 'frontal' ? ['fondo'] : vista === 'cenital' ? [] : ['fondo', 'izquierda']
@@ -131,7 +131,7 @@ export default function Cuarto() {
   const dia = iluminacion === 'dia';
   return (
     <>
-      <color attach="background" args={[dia ? '#e8edf4' : '#1a2233']} />
+      <color attach="background" args={[dia ? '#e9e2d7' : '#1a2233']} />
       <hemisphereLight args={[dia ? '#fffaf0' : '#9eb6e2', dia ? '#aaa49a' : '#20283b', dia ? 1.05 : 0.32]} />
       <directionalLight
         castShadow
@@ -152,11 +152,11 @@ export default function Cuarto() {
 
       <mesh position={[0, -0.052, 0]} receiveShadow castShadow>
         <boxGeometry args={[ancho + 0.08, 0.1, largo + 0.08]} />
-        <meshStandardMaterial color={compararOriginal ? '#c2b9a9' : '#9c978e'} roughness={0.9} />
+        <meshStandardMaterial color={compararOriginal ? '#c2b9a9' : '#928575'} roughness={0.9} />
       </mesh>
       {piso
         ? <Superficie material={piso} ancho={ancho} alto={largo} position={[0, 0.006, 0]} rotation={[-Math.PI / 2, 0, 0]} side={THREE.DoubleSide} giro={giroPiso} junta={juntaDeb} />
-        : <Lisa ancho={ancho} alto={largo} position={[0, 0.006, 0]} rotation={[-Math.PI / 2, 0, 0]} color={compararOriginal ? '#cfc6b4' : '#bdb8ae'} side={THREE.DoubleSide} rugosidad={0.82} />}
+        : <Lisa ancho={ancho} alto={largo} position={[0, 0.006, 0]} rotation={[-Math.PI / 2, 0, 0]} color={compararOriginal ? '#cfc6b4' : '#d0c5b5'} side={THREE.DoubleSide} rugosidad={0.82} />}
 
       {paredes.filter((paredConfig) => ladosVisibles.includes(paredConfig.id)).map((paredConfig) => (
         <Pared key={paredConfig.id} {...paredConfig} alto={alto} material={pared} revestida={revestidas[paredConfig.id]}

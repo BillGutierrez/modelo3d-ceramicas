@@ -1,12 +1,27 @@
-export function crearMuebles(ambiente, ancho, largo, variante) {
+export function crearMuebles(ambiente, ancho, largo, variante, ventana, offsetVentana = 0) {
   const escala = [0.92, 1, 1.08][variante];
   const limitar = (valor, maximo) => Math.min(valor, maximo);
+  const conCortinas = (muebles) => {
+    if (ventana && ambiente !== 'Baño' && ambiente !== 'Cocina') {
+      muebles.push({
+        tipo: 'cortina',
+        x: offsetVentana,
+        z: -largo / 2 + 0.06,
+        ancho: ventana.ancho,
+        fondo: 0.06,
+        alto: ventana.alto,
+      });
+    }
+    return muebles;
+  };
   if (ambiente === 'Sala') {
-    return [
+    return conCortinas([
       { tipo: 'sofa', x: 0, z: largo * 0.2, ancho: limitar(2.05 * escala, ancho * 0.72), fondo: 0.82, alto: 0.76 },
       { tipo: 'mesa', x: 0, z: -largo * 0.08, ancho: 0.95 * escala, fondo: 0.58, alto: 0.42 },
       { tipo: 'mueble-tv', x: 0, z: -largo * 0.38, ancho: limitar(1.35 * escala, ancho * 0.65), fondo: 0.36, alto: 0.55 },
-    ];
+      { tipo: 'planta', x: -ancho * 0.39, z: -largo * 0.33, ancho: 0.48, fondo: 0.48, alto: 1.35 },
+      { tipo: 'lampara-pie', x: ancho * 0.39, z: largo * 0.15, ancho: 0.3, fondo: 0.3, alto: 1.7 },
+    ]);
   }
   if (ambiente === 'Baño') {
     return [
@@ -21,15 +36,20 @@ export function crearMuebles(ambiente, ancho, largo, variante) {
       { tipo: 'refrigerador', x: ancho * 0.32, z: -largo * 0.3, ancho: 0.64, fondo: 0.68, alto: 1.82 },
       { tipo: 'mesa', x: ancho * 0.2, z: largo * 0.22, ancho: 0.95, fondo: 0.72, alto: 0.9 },
     ];
-    if (variante === 2) muebles.push({ tipo: 'isla', x: -ancho * 0.12, z: largo * 0.12, ancho: 1.55, fondo: 0.78, alto: 0.9 });
+    if (variante === 2) {
+      muebles.push({ tipo: 'isla', x: -ancho * 0.12, z: largo * 0.12, ancho: 1.55, fondo: 0.78, alto: 0.9 });
+      muebles.push({ tipo: 'taburete', x: -ancho * 0.12, z: largo * 0.12 + 0.62, ancho: 0.34, fondo: 0.34, alto: 0.68 });
+    }
     return muebles;
   }
-  return [
+  return conCortinas([
     { tipo: 'cama', x: 0, z: -largo * 0.08, ancho: limitar(1.55 * escala, ancho * 0.54), fondo: limitar(2.05 * escala, largo * 0.56), alto: 0.58 },
     { tipo: 'velador', x: -ancho * 0.34, z: -largo * 0.08, ancho: 0.42, fondo: 0.42, alto: 0.52 },
     { tipo: 'velador', x: ancho * 0.34, z: -largo * 0.08, ancho: 0.42, fondo: 0.42, alto: 0.52 },
     { tipo: 'ropero', x: 0, z: largo * 0.38, ancho: limitar(1.45 * escala, ancho * 0.58), fondo: 0.58, alto: 2.05 },
-  ];
+    { tipo: 'silla', x: ancho * 0.36, z: largo * 0.16, ancho: 0.48, fondo: 0.48, alto: 0.8 },
+    { tipo: 'planta', x: -ancho * 0.38, z: largo * 0.34, ancho: 0.38, fondo: 0.38, alto: 1.15 },
+  ]);
 }
 
 const definiciones = [

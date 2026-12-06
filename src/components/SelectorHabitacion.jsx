@@ -5,19 +5,19 @@ import { useStore } from '../store/useStore.js';
 const numero = (valor) => valor.toLocaleString('es-PE', { maximumFractionDigits: 2 });
 
 function MiniPlano({ preset }) {
-  const colores = ['#dbeafe', '#e7e5e4', '#dcfce7'];
+  const colores = ['#e5d7c6', '#d7d1c7', '#dce4d8'];
   return (
-    <svg viewBox="0 0 100 76" className="h-16 w-full rounded bg-plano-50" role="img" aria-label={`Plano de ${preset.nombre}`}>
-      <rect x="11" y="9" width="78" height="58" rx="3" fill="#fff" stroke="#64748b" strokeWidth="2" />
+    <svg viewBox="0 0 100 76" role="img" aria-label={`Plano de ${preset.nombre}`}>
+      <rect x="11" y="9" width="78" height="58" rx="3" fill="#fbf8f3" stroke="#796b5b" strokeWidth="2" />
       {preset.muebles.map((mueble, index) => {
         const ancho = Math.max(5, Math.min(42, (mueble.ancho / preset.ancho) * 76));
         const alto = Math.max(4, Math.min(32, (mueble.fondo / preset.largo) * 56));
         const x = Math.max(13, Math.min(87 - ancho, 50 + (mueble.x / preset.ancho) * 76 - ancho / 2));
         const y = Math.max(11, Math.min(65 - alto, 38 + (mueble.z / preset.largo) * 56 - alto / 2));
-        return <rect key={`${mueble.tipo}-${index}`} x={x} y={y} width={ancho} height={alto} rx="2" fill={colores[index % colores.length]} stroke="#64748b" strokeWidth="1" />;
+        return <rect key={`${mueble.tipo}-${index}`} x={x} y={y} width={ancho} height={alto} rx="2" fill={colores[index % colores.length]} stroke="#887763" strokeWidth="1" />;
       })}
-      <path d="M47 67h12M53 67v-5" fill="none" stroke="#1f4cbd" strokeWidth="2" />
-      <text x="50" y="75" textAnchor="middle" fontSize="5" fill="#64748b">PLANTA</text>
+      <path d="M47 67h12M53 67v-5" fill="none" stroke="#8b6934" strokeWidth="2" />
+      <text x="50" y="75" textAnchor="middle" fontSize="5" fill="#625e57">PLANTA</text>
     </svg>
   );
 }
@@ -38,37 +38,39 @@ export default function SelectorHabitacion() {
   };
 
   return (
-    <section className="seccion">
-      <h3>Habitación predeterminada</h3>
-      <p className="mb-2 text-xs text-plano-500">1. Elige el espacio</p>
-      <div className="grid grid-cols-2 gap-1.5">
+    <section className="space-selector">
+      <div className="section-eyebrow">01 · Fitment selection</div>
+      <h2 className="board-heading">Elige tu espacio</h2>
+      <p className="board-copy">Selecciona una habitación y ajusta la escala de la propuesta.</p>
+      <p className="selector-step">1. Tipo de ambiente</p>
+      <div className="room-types">
         {TIPOS_HABITACION.map((tipo) => (
           <button key={tipo} type="button" aria-pressed={ambiente === tipo} onClick={() => elegirAmbiente(tipo)}
-            className={`rounded-md border px-2 py-1.5 text-xs font-medium ${ambiente === tipo ? 'border-cobalto-600 bg-cobalto-50 text-cobalto-700' : 'border-plano-200 text-plano-700 hover:bg-plano-50'}`}>
+            className={`room-type-card ${ambiente === tipo ? 'is-selected' : ''}`}>
             {tipo}
           </button>
         ))}
       </div>
-      <p className="mb-2 mt-3 text-xs text-plano-500">2. Elige una medida ({ambiente})</p>
-      <div className="grid grid-cols-3 gap-1.5">
+      <p className="selector-step">2. Elige una medida · {ambiente}</p>
+      <div className="preset-grid">
         {presets.map((preset) => {
           const seleccionado = habitacionId === preset.id;
           return (
             <button key={preset.id} type="button" aria-pressed={seleccionado} onClick={() => setHabitacion(preset.id)}
-              className={`min-w-0 rounded-md border p-1.5 text-left ${seleccionado ? 'border-cobalto-600 ring-1 ring-cobalto-600' : 'border-plano-200 hover:border-plano-400'}`}>
-              <MiniPlano preset={preset} />
-              <span className="mt-1 block truncate text-[11px] font-semibold">{preset.id} · {preset.nombre}</span>
-              <span className="mt-0.5 block text-[10px] leading-snug text-plano-500">
+              className={`preset-card ${seleccionado ? 'is-selected' : ''}`}>
+              <span className="preset-miniature"><MiniPlano preset={preset} /></span>
+              <span className="preset-name">{preset.id} · {preset.nombre}</span>
+              <span className="preset-dimensions">
                 {numero(preset.largo)} × {numero(preset.ancho)} × {numero(preset.alto)} m
               </span>
-              <span className="block text-[10px] font-medium text-cobalto-700">{numero(AREA_PISO_PRESET(preset))} m² piso</span>
+              <span className="preset-area">{numero(AREA_PISO_PRESET(preset))} m² de piso</span>
             </button>
           );
         })}
       </div>
       <button type="button" aria-pressed={habitacionId === 'personalizado'} onClick={() => setHabitacion('personalizado')}
-        className={`mt-2 w-full rounded-md border px-2.5 py-1.5 text-left text-xs font-medium ${habitacionId === 'personalizado' ? 'border-cobalto-600 bg-cobalto-50 text-cobalto-700' : 'border-plano-200 text-plano-700 hover:bg-plano-50'}`}>
-        Personalizado · medidas libres
+        className={`custom-room-button ${habitacionId === 'personalizado' ? 'is-selected' : ''}`}>
+        Personalizado · ingresar medidas libres
       </button>
     </section>
   );

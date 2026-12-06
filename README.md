@@ -21,18 +21,20 @@ Está construida con React, Vite y Three.js. No requiere servidor ni base de dat
 
 ### Modelo 3D
 
+- Presenta una lámina continua de diseño con accesos a espacio, dibujo 3D, plano 2D, paleta, combinaciones y cotización.
 - Visualiza un cuarto y cambia sus medidas de largo, ancho y alto.
 - Elige entre 12 presets de sala, baño, cocina y dormitorio, o introduce medidas personalizadas. Cada preset carga puertas, ventanas, mobiliario y su altura de revestimiento.
+- Muestra un plano cenital vectorial con cotas, vanos y muebles; el selector y los materiales se adaptan a pantallas móviles.
 - Muestra el área neta de piso y de pared revestida en el simulador.
 - Muestra el piso con dos paredes de corte; cambia a pared frontal o vista cenital.
 - Usa las vistas axonométrica, frontal y cenital; gira manualmente con OrbitControls limitados.
 - Renderiza solo al cambiar la escena o la cámara; no usa autorrotación ni transiciones de materiales.
-- Incluye muebles, puertas y ventanas procedurales, luces día/noche y comparación con el acabado original.
+- Incluye muebles procedurales detallados (ropa de cama, cojines, carpintería, grifería, vegetación y cortinas), puertas y ventanas, luces día/noche y comparación con el acabado original.
 - Selecciona materiales distintos para el piso y las paredes.
 - Ajusta el grosor y el color de las juntas.
 - Configura el zócalo, el color de pintura y la altura del revestimiento.
 - Decide qué paredes llevan cerámica y permite girar las piezas 90°.
-- Guarda una captura del modelo para incluirla en el informe de costos.
+- Guarda una captura del modelo para incluirla en la cotización o el informe de costos.
 
 ### Catálogo
 
