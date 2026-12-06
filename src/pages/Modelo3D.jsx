@@ -13,6 +13,7 @@ import { calcularInforme } from '../lib/calculos.js';
 export default function Modelo3D() {
   const ctx = useRef(null);
   const [aviso, setAviso] = useState('');
+  const [mostrarMateriales, setMostrarMateriales] = useState(false);
   const s = useStore();
   const { room } = s;
   const setCaptura = useStore((s) => s.setCaptura);
@@ -25,10 +26,29 @@ export default function Modelo3D() {
   const areaParedNeta = informe.superficies.find((superficie) => superficie.tipoSuperficie === 'pared')?.areaNetaM2 || 0;
 
   const d = (room.ancho + room.largo) * 0.55;
-  // en pantallas angostas la cámara se aleja para que el cuarto quepa
   const aspecto = (typeof window !== 'undefined' ? window.innerWidth : 1200) / (typeof window !== 'undefined' && window.innerWidth < 1024 ? window.innerHeight * 0.62 : window.innerHeight);
   const k = aspecto < 1.3 ? Math.min(2.4, 1.3 / aspecto) : 1;
   const camara = { position: [(d + 1) * k, room.alto * 1.2 * k + 1.2, (d + 1.6) * k], fov: 42, near: 0.05, far: 200 };
+  const superficiePiso = informe.superficies.find((superficie) => superficie.tipoSuperficie === 'piso');
+  const superficiePared = informe.superficies.find((superficie) => superficie.tipoSuperficie === 'pared');
+  const dinero = (valor) => `S/ ${valor.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const resumenMateriales = (
+    <>
+      <h2 className="mb-2 text-sm font-semibold">Materiales en escena</h2>
+      {superficiePiso ? (
+        <div className="mb-2 border-b border-plano-100 pb-2">
+          <div className="font-medium">Piso · {piso.nombre}</div>
+          <div className="mt-1 flex justify-between text-plano-600"><span>{superficiePiso.areaNetaM2.toFixed(2)} m² · {superficiePiso.cajas} cajas</span><span>{dinero(superficiePiso.costo)}</span></div>
+        </div>
+      ) : <p className="mb-2 text-plano-500">Sin piso seleccionado.</p>}
+      {superficiePared ? (
+        <div>
+          <div className="font-medium">Pared · {pared.nombre}</div>
+          <div className="mt-1 flex justify-between text-plano-600"><span>{superficiePared.areaNetaM2.toFixed(2)} m² · {superficiePared.cajas} cajas</span><span>{dinero(superficiePared.costo)}</span></div>
+        </div>
+      ) : <p className="text-plano-500">Sin pared revestida.</p>}
+    </>
+  );
 
   const capturar = () => {
     if (!ctx.current) return;
@@ -43,16 +63,20 @@ export default function Modelo3D() {
     <div className="grid h-full grid-cols-1 lg:grid-cols-[320px_minmax(0,1fr)_300px] lg:grid-rows-1">
       <div className="relative order-1 h-[62vh] bg-[radial-gradient(ellipse_at_50%_35%,#ffffff,#dfe5ec)] lg:order-2 lg:h-auto">
         <Canvas
-          frameloop="demand" dpr={[1, 2]} camera={camara}
-          gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.0 }}
-          onCreated={(s) => { ctx.current = s; }}
+          frameloop="demand" dpr={[1, 1.5]} shadows camera={camara}
+          gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.0, outputColorSpace: THREE.SRGBColorSpace }}
+          onCreated={(state) => {
+            ctx.current = state;
+            state.gl.shadowMap.enabled = true;
+            state.gl.shadowMap.type = THREE.PCFSoftShadowMap;
+          }}
         >
           <Suspense fallback={null}>
             <Cuarto />
           </Suspense>
         </Canvas>
 
-        <div className="pointer-events-none absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] space-y-1 lg:bottom-auto lg:top-16 lg:max-w-[60%]">
+        <div className="pointer-events-none absolute bottom-3 left-3 max-w-[52%] space-y-1 lg:bottom-auto lg:top-16 lg:max-w-[60%]">
           <div className="pointer-events-auto rounded-md bg-white/90 px-3 py-2 text-xs shadow-sm backdrop-blur">
             <div><span className="text-plano-500">Piso: </span><span className="font-medium">{piso ? `${piso.nombre} · ${etiquetaMedida(piso)}` : '—'}</span></div>
             <div><span className="text-plano-500">Pared: </span><span className="font-medium">{pared ? `${pared.nombre} · ${etiquetaMedida(pared)}` : '—'}</span></div>
@@ -62,10 +86,41 @@ export default function Modelo3D() {
             <div>Piso: {informe.areaPisoM2.toFixed(2)} m² · Pared revestida: {areaParedNeta.toFixed(2)} m²</div>
           </div>
         </div>
-        <div className="absolute right-3 top-3 flex gap-2">
-          <button className="btn" onClick={capturar}>Guardar vista</button>
-          <Link className="btn btn-primario" to="/costos">Ver costos</Link>
+        <div className="absolute inset-x-3 top-3 z-10 flex flex-col items-start gap-1.5">
+          <div className="flex w-full gap-1 rounded-md bg-white/90 p-1 shadow-sm backdrop-blur" role="group" aria-label="Vistas del modelo">
+            {[
+              ['axo', 'Axonométrica 3D'],
+              ['frontal', 'Pared frontal'],
+              ['cenital', 'Cenital piso'],
+            ].map(([vista, texto]) => (
+              <button key={vista} type="button" aria-pressed={s.vista === vista} onClick={() => s.setVista(vista)}
+                className={`flex-1 whitespace-nowrap rounded px-1.5 py-1.5 text-[10px] font-medium sm:text-[11px] ${s.vista === vista ? 'bg-cobalto-600 text-white' : 'text-plano-700 hover:bg-plano-100'}`}>
+                {texto}
+              </button>
+            ))}
+          </div>
+          <div className="flex max-w-full flex-wrap gap-1.5">
+            <button className="btn px-2 py-1 text-[11px]" title="Luz de día aproximada a 5500 K" onClick={() => s.setIluminacion(s.iluminacion === 'dia' ? 'noche' : 'dia')}>
+              {s.iluminacion === 'dia' ? 'Día · 5500 K' : 'Noche'}
+            </button>
+            <button className="btn px-2 py-1 text-[11px]" aria-label="Comparar con original" onClick={() => s.setCompararOriginal(!s.compararOriginal)}>
+              {s.compararOriginal ? 'Volver al diseño' : 'Comparar'}
+            </button>
+            <button className="btn px-2 py-1 text-[11px]" onClick={capturar}>Guardar vista</button>
+            <Link className="btn btn-primario px-2 py-1 text-[11px]" to="/costos">Costos</Link>
+          </div>
         </div>
+        <section className="absolute bottom-3 right-3 hidden w-[min(19rem,calc(100%-1.5rem))] rounded-md border border-plano-200 bg-white/95 p-3 text-xs shadow-md backdrop-blur lg:block" aria-label="Materiales en escena">
+          {resumenMateriales}
+        </section>
+        {mostrarMateriales && (
+          <section className="absolute bottom-12 right-3 z-10 w-[min(19rem,calc(100%-1.5rem))] rounded-md border border-plano-200 bg-white/95 p-3 text-xs shadow-md backdrop-blur lg:hidden" aria-label="Materiales en escena">
+            {resumenMateriales}
+          </section>
+        )}
+        <button type="button" className="btn absolute bottom-3 right-3 z-10 px-2 py-1 text-xs lg:hidden" onClick={() => setMostrarMateriales((value) => !value)} aria-expanded={mostrarMateriales}>
+          {mostrarMateriales ? 'Cerrar materiales' : 'Materiales en escena'}
+        </button>
         {aviso && <div role="status" className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-md bg-plano-900 px-3 py-2 text-sm text-white shadow">{aviso}</div>}
       </div>
 

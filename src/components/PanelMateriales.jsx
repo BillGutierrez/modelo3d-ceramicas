@@ -1,5 +1,5 @@
 // Panel izquierdo del modelo 3D: elegir material de piso o de pared.
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Miniatura from './Miniatura.jsx';
 import { useStore } from '../store/useStore.js';
 import { useMateriales, useCatalogo } from '../store/useCatalogo.js';
@@ -18,6 +18,7 @@ export default function PanelMateriales() {
   const setPared = useStore((s) => s.setPared);
   const ambiente = useStore((s) => s.ambiente);
   const [verTodos, setVerTodos] = useState(false);
+  const [limite, setLimite] = useState(24);
   const elegido = tipo === 'piso' ? pisoId : paredId;
 
   const lista = useMemo(() => {
@@ -29,6 +30,8 @@ export default function PanelMateriales() {
     const otros = encontrados.filter((m) => !compatibleConAmbiente(m, ambiente));
     return { recomendados, otros, visibles: verTodos ? [...recomendados, ...otros] : recomendados };
   }, [materiales, tipo, q, ambiente, verTodos]);
+
+  useEffect(() => { setLimite(24); }, [tipo, q, ambiente, verTodos]);
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-white">
@@ -54,7 +57,7 @@ export default function PanelMateriales() {
       <div className="min-h-0 flex-1 overflow-y-auto p-3">
         {lista.visibles.length === 0 && <p className="py-6 text-center text-sm text-plano-500">No hay materiales recomendados para {ambiente}. Usa «Ver todos» para explorar el catálogo completo.</p>}
         <ul className="grid grid-cols-2 gap-2.5">
-          {lista.visibles.map((m) => {
+          {lista.visibles.slice(0, limite).map((m) => {
             const sel = m.id === elegido;
             return (
               <li key={m.id}>
@@ -77,6 +80,11 @@ export default function PanelMateriales() {
             );
           })}
         </ul>
+        {lista.visibles.length > limite && (
+          <button type="button" className="btn mt-3 w-full" onClick={() => setLimite((actual) => actual + 24)}>
+            Mostrar más materiales ({lista.visibles.length - limite} restantes)
+          </button>
+        )}
       </div>
     </div>
   );

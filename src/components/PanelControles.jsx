@@ -4,19 +4,6 @@ import ParedesToggle from './ParedesToggle.jsx';
 import SelectorHabitacion from './SelectorHabitacion.jsx';
 import { useStore } from '../store/useStore.js';
 
-function Segmentado({ valor, opciones, onChange, etiqueta }) {
-  return (
-    <div className="grid rounded-md bg-plano-100 p-1" style={{ gridTemplateColumns: `repeat(${opciones.length}, 1fr)` }} role="group" aria-label={etiqueta}>
-      {opciones.map((o) => (
-        <button key={o.v} aria-pressed={valor === o.v} onClick={() => onChange(o.v)}
-          className={`rounded px-2 py-1.5 text-sm font-medium transition-colors ${valor === o.v ? 'bg-white text-cobalto-700 shadow-sm' : 'text-plano-500 hover:text-plano-900'}`}>
-          {o.t}
-        </button>
-      ))}
-    </div>
-  );
-}
-
 function Interruptor({ etiqueta, valor, onChange }) {
   return (
     <label className="flex cursor-pointer items-center justify-between gap-3 py-1 text-sm text-plano-700">
@@ -39,14 +26,6 @@ export default function PanelControles() {
         <Slider etiqueta="Largo" valor={room.largo} min={1} max={12} paso={0.05} unidad="m" decimales={2} onChange={(v) => setRoom({ largo: v })} />
         <Slider etiqueta="Ancho" valor={room.ancho} min={1} max={12} paso={0.05} unidad="m" decimales={2} onChange={(v) => setRoom({ ancho: v })} />
         <Slider etiqueta="Alto" valor={room.alto} min={2} max={4.5} paso={0.05} unidad="m" decimales={2} onChange={(v) => setRoom({ alto: v })} />
-      </section>
-
-      <section className="seccion">
-        <h3>Vista del cuarto</h3>
-        <Segmentado etiqueta="Vista" valor={s.vista} onChange={s.setVista} opciones={[{ v: '2', t: '2 paredes' }, { v: '4', t: '4 paredes' }]} />
-        <p className="mt-2 text-xs text-plano-500">
-          {s.vista === '2' ? 'Esquina con dos paredes. Gira el cuarto con el mouse o el dedo.' : 'Cuarto completo: las paredes que quedan delante de la cámara se ocultan solas.'}
-        </p>
       </section>
 
       <section className="seccion">

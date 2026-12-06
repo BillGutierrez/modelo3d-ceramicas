@@ -1,4 +1,4 @@
-function crearMuebles(ambiente, ancho, largo, variante) {
+export function crearMuebles(ambiente, ancho, largo, variante) {
   const escala = [0.92, 1, 1.08][variante];
   const limitar = (valor, maximo) => Math.min(valor, maximo);
   if (ambiente === 'Sala') {

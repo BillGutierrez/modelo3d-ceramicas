@@ -19,7 +19,9 @@ export const useStore = create(
       room: { ancho: 3.8, largo: 4.5, alto: 2.6 }, // metros
       ambiente: 'Sala',
       habitacionId: 'S2',
-      vista: '2', // '2' = 2 paredes (esquina), '4' = 4 paredes con corte automático
+      vista: 'axo',
+      iluminacion: 'dia',
+      compararOriginal: false,
       pisoId: 'producto-cer0021',
       paredId: 'producto-cer0223',
       junta: { mm: 3, color: '#d9d5cd' },
@@ -52,6 +54,8 @@ export const useStore = create(
         });
       },
       setVista: (vista) => set({ vista }),
+      setIluminacion: (iluminacion) => set({ iluminacion }),
+      setCompararOriginal: (compararOriginal) => set({ compararOriginal }),
       setPiso: (pisoId) => set({ pisoId }),
       setPared: (paredId) => set({ paredId }),
       setJunta: (p) => set((s) => ({ junta: { ...s.junta, ...p } })),
@@ -77,7 +81,14 @@ export const useStore = create(
       name: 'modelo3d-config-v1',
       version: 2,
       migrate: (persistido, version) => (version < 2
-        ? { ...persistido, habitacionId: 'personalizado', ambiente: persistido.ambiente || 'Sala' }
+        ? {
+          ...persistido,
+          habitacionId: 'personalizado',
+          ambiente: persistido.ambiente || 'Sala',
+          vista: ['2', '4'].includes(persistido.vista) ? 'axo' : persistido.vista || 'axo',
+          iluminacion: 'dia',
+          compararOriginal: false,
+        }
         : persistido),
       partialize: (s) => {
         const { captura, ...resto } = s;

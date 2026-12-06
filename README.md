@@ -24,8 +24,10 @@ Está construida con React, Vite y Three.js. No requiere servidor ni base de dat
 - Visualiza un cuarto y cambia sus medidas de largo, ancho y alto.
 - Elige entre 12 presets de sala, baño, cocina y dormitorio, o introduce medidas personalizadas. Cada preset carga puertas, ventanas, mobiliario y su altura de revestimiento.
 - Muestra el área neta de piso y de pared revestida en el simulador.
-- Alterna entre una vista de esquina con dos paredes y una vista de cuatro paredes.
-- Gira la vista con el mouse o el dedo.
+- Muestra el piso con dos paredes de corte; cambia a pared frontal o vista cenital.
+- Usa las vistas axonométrica, frontal y cenital; gira manualmente con OrbitControls limitados.
+- Renderiza solo al cambiar la escena o la cámara; no usa autorrotación ni transiciones de materiales.
+- Incluye muebles, puertas y ventanas procedurales, luces día/noche y comparación con el acabado original.
 - Selecciona materiales distintos para el piso y las paredes.
 - Ajusta el grosor y el color de las juntas.
 - Configura el zócalo, el color de pintura y la altura del revestimiento.

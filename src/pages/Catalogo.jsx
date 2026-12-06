@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Miniatura from '../components/Miniatura.jsx';
 import FormMaterial from '../components/FormMaterial.jsx';
@@ -37,6 +37,7 @@ export default function Catalogo() {
   const [minPrecio, setMinPrecio] = useState('');
   const [maxPrecio, setMaxPrecio] = useState('');
   const [orden, setOrden] = useState('nombre');
+  const [limite, setLimite] = useState(36);
   const [form, setForm] = useState(null); // null | 'nuevo' | material
   const [msg, setMsg] = useState('');
   const archivoRef = useRef(null);
@@ -74,6 +75,8 @@ export default function Catalogo() {
     const ordenados = [...recomendados.sort(cmp), ...otros.sort(cmp)];
     return verTodos || !recomendados.length ? ordenados : recomendados.sort(cmp);
   }, [materiales, q, tipo, marca, estilo, color, ambiente, ambienteFiltro, origen, acabado, medida, minPrecio, maxPrecio, orden, verTodos]);
+
+  useEffect(() => { setLimite(36); }, [q, tipo, marca, estilo, color, ambienteFiltro, origen, acabado, medida, minPrecio, maxPrecio, orden, verTodos]);
 
   const usar = (m) => {
     if (m.tipo === 'piso') setPiso(m.id); else setPared(m.id);
@@ -154,7 +157,7 @@ export default function Catalogo() {
         {lista.length === 0 && !cargando && <div className="rounded-lg border border-dashed border-plano-300 p-10 text-center text-sm text-plano-500">Ningún material coincide con los filtros.</div>}
 
         <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {lista.map((m) => {
+          {lista.slice(0, limite).map((m) => {
             const enUso = m.id === pisoId || m.id === paredId;
             return (
               <li key={m.id} className="flex flex-col overflow-hidden rounded-lg border border-plano-200 bg-white">
@@ -189,6 +192,11 @@ export default function Catalogo() {
             );
           })}
         </ul>
+        {lista.length > limite && (
+          <button type="button" className="btn mt-4 w-full" onClick={() => setLimite((actual) => actual + 36)}>
+            Mostrar más productos ({lista.length - limite} restantes)
+          </button>
+        )}
       </div>
       {form && <FormMaterial editar={form === 'nuevo' ? null : form} onCerrar={() => setForm(null)} onGuardado={() => avisar('Material guardado en este navegador.')} />}
     </div>
