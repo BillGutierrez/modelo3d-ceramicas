@@ -3,7 +3,7 @@ import { NavLink } from 'react-router-dom';
 const enlaces = [
   { to: '/', texto: 'Diseño', fin: true },
   { to: '/catalogo', texto: 'Catálogo' },
-  { to: '/costos', texto: 'Calculadora' },
+  { to: '/costos', texto: 'Calculadora y cotización' },
 ];
 
 export default function NavBar() {

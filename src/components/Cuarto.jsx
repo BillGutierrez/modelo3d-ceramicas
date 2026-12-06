@@ -54,7 +54,7 @@ function Pared({
   );
 }
 
-function Controles({ ancho, largo, alto, vista }) {
+function Controles({ ancho, largo, alto, vista, ambiente }) {
   const controls = useRef(null);
   const { camera, invalidate } = useThree();
 
@@ -71,8 +71,9 @@ function Controles({ ancho, largo, alto, vista }) {
       posicion = new THREE.Vector3(0, Math.max(ancho, largo) * 1.7 + alto, 0);
       camera.up.set(0, 0, -1);
     } else {
-      const d = (ancho + largo) * 0.65 + 1.4;
-      posicion = new THREE.Vector3(d * 0.55, objetivo.y + d * 0.75, d * 0.7);
+      const d = (ancho + largo) * 0.9 + 1.6;
+      const ladoVisible = ambiente === 'Baño' ? -1 : 1;
+      posicion = new THREE.Vector3(d * 0.55 * ladoVisible, objetivo.y + d * 0.75, d * 0.7);
       camera.up.set(0, 1, 0);
     }
     camera.position.copy(posicion);
@@ -80,7 +81,7 @@ function Controles({ ancho, largo, alto, vista }) {
     control.target.copy(objetivo);
     control.update();
     invalidate();
-  }, [ancho, largo, alto, vista, camera, invalidate]);
+  }, [ancho, largo, alto, vista, ambiente, camera, invalidate]);
 
   return (
     <OrbitControls
@@ -97,31 +98,42 @@ function Controles({ ancho, largo, alto, vista }) {
   );
 }
 
-export default function Cuarto() {
+export default function Cuarto({
+  pisoIdOverride,
+  paredIdOverride,
+  compararOriginalOverride,
+  vistaOverride,
+  iluminacionOverride,
+  sinControles = false,
+}) {
   const room = useStore((s) => s.room);
   const presetId = useStore((s) => s.habitacionId);
   const ambiente = useStore((s) => s.ambiente);
-  const vista = useStore((s) => s.vista);
+  const vistaStore = useStore((s) => s.vista);
+  const vista = vistaOverride || vistaStore;
   const junta = useStore((s) => s.junta);
   const revestidas = useStore((s) => s.revestidas);
   const aberturas = useStore((s) => s.aberturas);
-  const iluminacion = useStore((s) => s.iluminacion);
-  const compararOriginal = useStore((s) => s.compararOriginal);
+  const iluminacionStore = useStore((s) => s.iluminacion);
+  const iluminacion = iluminacionOverride || iluminacionStore;
+  const compararOriginalStore = useStore((s) => s.compararOriginal);
+  const compararOriginal = compararOriginalOverride ?? compararOriginalStore;
   const giroPiso = useStore((s) => s.giroPiso);
   const giroPared = useStore((s) => s.giroPared);
-  const pisoElegido = useMaterial(useStore((s) => s.pisoId));
-  const paredElegida = useMaterial(useStore((s) => s.paredId));
+  const pisoIdStore = useStore((s) => s.pisoId);
+  const paredIdStore = useStore((s) => s.paredId);
+  const pisoElegido = useMaterial(pisoIdOverride || pisoIdStore);
+  const paredElegida = useMaterial(paredIdOverride || paredIdStore);
   const piso = compararOriginal ? null : pisoElegido;
   const pared = compararOriginal ? null : paredElegida;
   const juntaDeb = useDebounced(junta, 120);
   const { ancho, largo, alto } = room;
   const preset = HABITACIONES[presetId];
-  const variante = preset ? Number(preset.id.slice(-1)) - 1 : 1;
-  const muebles = crearMuebles(ambiente, ancho, largo, variante, preset?.ventana, preset?.ventanas[0]?.offset);
+  const muebles = crearMuebles(ambiente, ancho, largo, preset?.ventana, preset?.ventanas[0]?.offset);
 
   const ladosVisibles = useMemo(() => (
-    vista === 'frontal' ? ['fondo'] : vista === 'cenital' ? [] : ['fondo', 'izquierda']
-  ), [vista]);
+    vista === 'frontal' ? ['fondo'] : vista === 'cenital' ? [] : ['fondo', ambiente === 'Baño' ? 'derecha' : 'izquierda']
+  ), [vista, ambiente]);
   const paredes = [
     { id: 'fondo', largo: ancho, position: [0, 0, -largo / 2], rotY: 0 },
     { id: 'izquierda', largo, position: [-ancho / 2, 0, 0], rotY: Math.PI / 2 },
@@ -164,7 +176,7 @@ export default function Cuarto() {
           juntaDeb={juntaDeb} giro={giroPared} aberturas={aberturas} original={compararOriginal} />
       ))}
       <Muebles muebles={muebles} />
-      <Controles ancho={ancho} largo={largo} alto={alto} vista={vista} />
+      {!sinControles && <Controles ancho={ancho} largo={largo} alto={alto} vista={vista} ambiente={ambiente} />}
     </>
   );
 }

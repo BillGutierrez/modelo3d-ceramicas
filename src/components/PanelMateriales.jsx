@@ -7,6 +7,11 @@ import { etiquetaMedida, precioM2 } from '../lib/medidas.js';
 import { MONEDA } from '../config.js';
 import { compatibleConAmbiente } from '../lib/productos.js';
 
+const normalizarBusqueda = (texto) => String(texto || '')
+  .normalize('NFD')
+  .replace(/[\u0300-\u036f]/g, '')
+  .toLocaleLowerCase('es');
+
 export default function PanelMateriales() {
   const [tipo, setTipo] = useState('piso');
   const [q, setQ] = useState('');
@@ -14,21 +19,40 @@ export default function PanelMateriales() {
   const cargando = useCatalogo((s) => s.cargando);
   const pisoId = useStore((s) => s.pisoId);
   const paredId = useStore((s) => s.paredId);
+  const pisoBId = useStore((s) => s.pisoBId);
+  const paredBId = useStore((s) => s.paredBId);
+  const comparacionActiva = useStore((s) => s.comparacionActiva);
+  const propuestaActiva = useStore((s) => s.propuestaActiva);
+  const setPropuestaActiva = useStore((s) => s.setPropuestaActiva);
   const setPiso = useStore((s) => s.setPiso);
   const setPared = useStore((s) => s.setPared);
+  const setPisoB = useStore((s) => s.setPisoB);
+  const setParedB = useStore((s) => s.setParedB);
   const ambiente = useStore((s) => s.ambiente);
   const [verTodos, setVerTodos] = useState(false);
   const [limite, setLimite] = useState(8);
-  const elegido = tipo === 'piso' ? pisoId : paredId;
+  const elegido = tipo === 'piso'
+    ? (comparacionActiva && propuestaActiva === 'B' ? pisoBId : pisoId)
+    : (comparacionActiva && propuestaActiva === 'B' ? paredBId : paredId);
+  const aplicarMaterial = (id) => {
+    if (comparacionActiva && propuestaActiva === 'B') {
+      if (tipo === 'piso') setPisoB(id);
+      else setParedB(id);
+      return;
+    }
+    if (tipo === 'piso') setPiso(id);
+    else setPared(id);
+  };
 
   const lista = useMemo(() => {
-    const t = q.trim().toLowerCase();
+    const t = normalizarBusqueda(q.trim());
     const encontrados = materiales.filter((m) => m.tipo === tipo && (
-      !t || `${m.nombre} ${m.codigo || ''} ${m.marca || ''}`.toLowerCase().includes(t)
+      !t || normalizarBusqueda(`${m.nombre} ${m.codigo || ''} ${m.marca || ''}`).includes(t)
     ));
     const recomendados = encontrados.filter((m) => compatibleConAmbiente(m, ambiente));
     const otros = encontrados.filter((m) => !compatibleConAmbiente(m, ambiente));
-    return { recomendados, otros, visibles: verTodos ? [...recomendados, ...otros] : recomendados };
+    const visibles = verTodos || t ? [...recomendados, ...otros] : recomendados;
+    return { recomendados, otros, visibles };
   }, [materiales, tipo, q, ambiente, verTodos]);
 
   useEffect(() => { setLimite(8); }, [tipo, q, ambiente, verTodos]);
@@ -38,6 +62,22 @@ export default function PanelMateriales() {
       <div className="material-panel-header">
         <div className="section-eyebrow">Material selection</div>
         <h3 className="board-heading">Selección de materiales</h3>
+        {comparacionActiva && (
+          <div className="comparison-proposal-tabs" role="tablist" aria-label="Propuesta a editar">
+            {['A', 'B'].map((propuesta) => (
+              <button
+                key={propuesta}
+                type="button"
+                role="tab"
+                aria-selected={propuestaActiva === propuesta}
+                className={propuestaActiva === propuesta ? 'is-selected' : ''}
+                onClick={() => setPropuestaActiva(propuesta)}
+              >
+                Propuesta {propuesta}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="material-type-tabs" role="tablist" aria-label="Tipo de material">
           {['piso', 'pared'].map((t) => (
             <button
@@ -51,13 +91,21 @@ export default function PanelMateriales() {
         <input className="campo material-search" placeholder="Buscar nombre, código o marca" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Buscar material" />
         <div className="material-list-meta">
           <span>{cargando ? 'Cargando…' : `${lista.visibles.length} modelos para ${ambiente}`}</span>
-          <button type="button" className="text-link" onClick={() => setVerTodos((value) => !value)}>
-            {verTodos ? 'Solo recomendados' : `Ver todos (${lista.recomendados.length + lista.otros.length})`}
-          </button>
+          {!q.trim() && (
+            <button type="button" className="text-link" onClick={() => setVerTodos((value) => !value)}>
+              {verTodos ? 'Solo recomendados' : `Ver todos (${lista.recomendados.length + lista.otros.length})`}
+            </button>
+          )}
         </div>
       </div>
       <div className="material-list-scroll">
-        {lista.visibles.length === 0 && <p className="py-6 text-center text-sm text-plano-500">No hay materiales recomendados para {ambiente}. Usa «Ver todos» para explorar el catálogo completo.</p>}
+        {lista.visibles.length === 0 && (
+          <p className="py-6 text-center text-sm text-plano-500">
+            {q.trim()
+              ? `No se encontraron materiales que coincidan con «${q.trim()}».`
+              : `No hay materiales recomendados para ${ambiente}. Usa «Ver todos» para explorar el catálogo completo.`}
+          </p>
+        )}
         <ul className="material-list">
           {lista.visibles.slice(0, limite).map((m) => {
             const sel = m.id === elegido;
@@ -65,7 +113,7 @@ export default function PanelMateriales() {
               <li key={m.id}>
                 <div className={`material-option ${sel ? 'is-selected' : ''}`}>
                   <button
-                    onClick={() => (tipo === 'piso' ? setPiso(m.id) : setPared(m.id))}
+                    onClick={() => aplicarMaterial(m.id)}
                     aria-pressed={sel}
                     className="material-card"
                   >
@@ -78,12 +126,13 @@ export default function PanelMateriales() {
                       </div>
                       <div className="material-card-meta">{m.rendimientoM2Caja ? `${m.rendimientoM2Caja.toFixed(2)} m²/caja` : 'Rendimiento por caja no indicado'}</div>
                       {m.precioCaja > 0 && <div className="material-card-price">{MONEDA} {precioM2(m).toFixed(2)}/m²</div>}
+                      {m.precioEstimado && <div className="material-card-meta">Precio aproximado · referencial</div>}
                     </div>
                   </button>
                   <button
                     type="button"
                     className="material-apply-one"
-                    onClick={() => (tipo === 'piso' ? setPiso(m.id) : setPared(m.id))}
+                    onClick={() => aplicarMaterial(m.id)}
                     aria-label={`Aplicar ${m.nombre} a ${tipo}`}
                   >
                     Aplicar a {tipo}
