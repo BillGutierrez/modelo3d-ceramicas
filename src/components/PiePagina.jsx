@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { WHATSAPP_TIENDA } from '../config.js';
+import { LOGO_FERRETERIA_URL } from '../lib/branding.js';
 
 const mensajeContacto = encodeURIComponent('Hola, quisiera información sobre los materiales y diseños de E&K Rojitas.');
 const urlWhatsApp = `https://wa.me/${WHATSAPP_TIENDA}?text=${mensajeContacto}`;
@@ -11,8 +12,13 @@ export default function PiePagina() {
     <footer className="site-footer no-print">
       <div className="site-footer-inner">
         <div className="site-footer-brand">
-          <strong>E&amp;K Rojitas</strong>
-          <span>Revestimientos · Diseño de interiores</span>
+          <div className="site-footer-brand-heading">
+            <img src={LOGO_FERRETERIA_URL} alt="" className="site-footer-logo" />
+            <div>
+              <strong>E&amp;K Rojitas</strong>
+              <span>Revestimientos · Diseño de interiores</span>
+            </div>
+          </div>
           <p>Materiales y propuestas para renovar tus espacios.</p>
         </div>
 

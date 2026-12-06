@@ -266,6 +266,9 @@ La aplicación utiliza rutas con `#` y una base relativa, por lo que funciona en
 
 ```text
 public/
+  images/
+    logo-ferreteria.png       Logo de Ferretería Rojitas
+    lia-avatar.webp           Avatar de Lia para el chat
   catalogo-imagenes.json       Catálogo de imágenes generado
   productos.json               Catálogo limpio importado del Excel
   texturas/

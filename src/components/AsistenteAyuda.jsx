@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { responderAsistente } from '../lib/asistenteRespuestas.js';
 import { MONEDA } from '../config.js';
 import { areaCajaM2, etiquetaMedida, precioM2 } from '../lib/medidas.js';
+import { LIA_AVATAR_URL, LIA_PORTRAIT_URL } from '../lib/branding.js';
 import { useCatalogo, useMateriales } from '../store/useCatalogo.js';
 import { useStore } from '../store/useStore.js';
 
@@ -19,13 +20,8 @@ const PREGUNTAS_RAPIDAS = [
 
 function IconoLia({ className = '' }) {
   return (
-    <span className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white/15 ring-1 ring-white/25 ${className}`} aria-hidden="true">
-      <svg viewBox="0 0 48 48" className="h-[72%] w-[72%]" fill="none">
-        <path d="M24 5v5M24 38v5M5 24h5M38 24h5" stroke="white" strokeWidth="2" strokeLinecap="round" />
-        <path d="M14 14h20v20H14z" fill="white" fillOpacity=".16" stroke="white" strokeWidth="2" />
-        <path d="M19 19h10v10H19z" fill="#F5C45E" stroke="white" strokeWidth="1.5" />
-        <circle cx="34" cy="14" r="3" fill="#F5C45E" />
-      </svg>
+    <span className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-white/25 ${className}`} aria-hidden="true">
+      <img src={LIA_AVATAR_URL} alt="" className="h-full w-full object-cover" />
     </span>
   );
 }
@@ -143,27 +139,30 @@ export default function AsistenteAyuda() {
           role="dialog"
           aria-modal="false"
           aria-labelledby="asistente-titulo"
-          className="assistant-panel flex h-[min(43rem,calc(100vh-7.5rem))] w-[min(26rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-[1.5rem] border border-plano-200 bg-white shadow-[0_24px_70px_rgba(22,32,43,0.22)]"
+          className="assistant-panel flex h-[min(43rem,calc(100vh-7.5rem))] w-[min(26rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-[1.5rem] border border-plano-200 bg-white shadow-[0_24px_70px_rgba(52,50,47,0.22)]"
         >
-          <header className="relative shrink-0 overflow-hidden bg-gradient-to-br from-cobalto-700 to-cobalto-600 px-5 pb-5 pt-4 text-white">
+          <header className="relative min-h-[152px] shrink-0 overflow-hidden bg-gradient-to-br from-cobalto-700 to-cobalto-600 px-3 pt-3 text-white sm:min-h-[176px] sm:px-5 sm:pt-4">
             <div className="pointer-events-none absolute -right-8 -top-14 h-40 w-40 rounded-full border border-white/10 bg-white/5" />
             <div className="pointer-events-none absolute right-20 top-10 h-16 w-16 rounded-full bg-white/5" />
-            <div className="relative flex items-center justify-between gap-3">
-              <div className="flex min-w-0 items-center gap-3">
-                <IconoLia className="h-12 w-12" />
-                <div className="min-w-0">
-                  <h2 id="asistente-titulo" className="text-lg font-semibold leading-tight tracking-tight">Lia</h2>
-                  <p className="mt-0.5 truncate text-xs text-white/80">Asistente Visualizador de cerámicas</p>
-                  <p className="mt-2 flex items-center gap-1.5 text-[11px] font-medium text-white/90">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-300 shadow-[0_0_0_3px_rgba(110,231,183,0.16)]" />
-                    Disponible ahora
-                  </p>
-                </div>
+            <div className="relative z-10 flex min-h-[140px] items-center gap-4 pr-10 sm:min-h-[160px] sm:gap-5">
+              <img
+                src={LIA_PORTRAIT_URL}
+                alt=""
+                aria-hidden="true"
+                className="pointer-events-none h-[140px] w-[112px] shrink-0 self-end object-contain object-bottom sm:h-[160px] sm:w-[150px]"
+              />
+              <div className="min-w-0 flex-1 py-3">
+                <h2 id="asistente-titulo" className="text-lg font-semibold leading-tight tracking-tight">Lia</h2>
+                <p className="mt-0.5 text-xs leading-snug text-white/80">Asistente Visualizador de cerámicas</p>
+                <p className="mt-2 flex items-center gap-1.5 text-[11px] font-medium text-white/90">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-300 shadow-[0_0_0_3px_rgba(110,231,183,0.16)]" />
+                  Disponible ahora
+                </p>
               </div>
               <button
                 type="button"
                 onClick={() => setAbierto(false)}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white/85 transition hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="absolute right-0 top-0 z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-white/85 transition hover:bg-white/25 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 aria-label="Cerrar chat con Lia"
                 title="Cerrar chat"
               >
@@ -180,7 +179,7 @@ export default function AsistenteAyuda() {
               const esUsuario = mensaje.rol === 'usuario';
               return (
                 <div key={mensaje.id} className={`flex gap-2.5 ${esUsuario ? 'items-end justify-end' : 'items-start justify-start'}`}>
-                  {!esUsuario && <IconoLia className="mb-1 h-8 w-8 rounded-xl bg-cobalto-100 ring-0 [&_svg_path]:stroke-cobalto-700" />}
+                  {!esUsuario && <IconoLia className="mb-1 h-8 w-8 ring-0" />}
                   <div className={`flex max-w-[88%] flex-col ${esUsuario ? 'items-end' : 'items-start'}`}>
                     {!esUsuario && <span className="mb-1 ml-1 text-[11px] font-semibold tracking-wide text-plano-500">Lia</span>}
                     <div className={`rounded-[1.25rem] px-4 py-3 text-sm leading-relaxed shadow-sm ${esUsuario ? 'rounded-br-md bg-cobalto-600 text-white' : 'rounded-bl-md border border-plano-100 bg-white text-plano-900'}`}>
@@ -348,15 +347,12 @@ export default function AsistenteAyuda() {
       {!abierto && <button
         type="button"
         onClick={() => setAbierto((valor) => !valor)}
-        className="assistant-toggle group flex items-center gap-3 rounded-full border border-white/30 bg-cobalto-600 px-4 py-3 text-white shadow-[0_10px_30px_rgba(31,76,189,0.32)] transition duration-200 hover:-translate-y-0.5 hover:bg-cobalto-700 hover:shadow-[0_14px_34px_rgba(31,76,189,0.38)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cobalto-500/30"
+        className="assistant-toggle group flex items-center gap-3 rounded-full border border-white/30 bg-cobalto-600 px-4 py-3 text-white shadow-[0_10px_30px_rgba(52,50,47,0.24)] transition duration-200 hover:-translate-y-0.5 hover:bg-cobalto-700 hover:shadow-[0_14px_34px_rgba(52,50,47,0.3)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cobalto-500/30"
         aria-expanded={abierto}
         aria-label="Abrir chat con Lia"
       >
         <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-white/15">
-          <svg viewBox="0 0 20 20" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true">
-            <path d="M3 4.5A1.5 1.5 0 0 1 4.5 3h11A1.5 1.5 0 0 1 17 4.5v8a1.5 1.5 0 0 1-1.5 1.5H9l-4.5 3v-3.1A1.5 1.5 0 0 1 3 12.5z" />
-            <path d="M6.5 7.5h7M6.5 10.5h5" />
-          </svg>
+          <IconoLia className="h-full w-full border border-white/40" />
           <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-cobalto-600 bg-amber-300" />
         </span>
         <span className="pr-1 text-left">
