@@ -36,6 +36,16 @@ Está construida con React, Vite y Three.js. No requiere servidor ni base de dat
 - Decide qué paredes llevan cerámica y permite girar las piezas 90°.
 - Guarda una captura del modelo para incluirla en la cotización o el informe de costos.
 
+### Tablero, combinaciones y cotización
+
+![Captura del tablero de diseño interior](./docs/tablero-diseno.png)
+
+- Propone combinaciones económica, equilibrada y premium con materiales disponibles para el ambiente. Explica el puntaje de armonía, contraste, estilo, formato y acabado.
+- Permite previsualizar una combinación en el modelo 3D o aplicarla como selección actual.
+- Genera una cotización A4 con captura de la escena, paleta, áreas, cajas, subtotales e IGV; los valores de superficies y materiales provienen del mismo cálculo de la aplicación.
+- El PDF se crea en el navegador usando jsPDF y AutoTable cargados bajo demanda desde cdnjs; generar el archivo requiere conexión a internet. Los datos del cliente no se envían a un servidor.
+- Incluye un enlace para compartir el resumen por WhatsApp. El número de contacto de la tienda se ingresa en el formulario y no se presupone.
+
 ### Catálogo
 
 - Busca por nombre o marca y filtra por tipo, medida, acabado, origen y precio por metro cuadrado.

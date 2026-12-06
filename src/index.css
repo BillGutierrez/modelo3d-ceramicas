@@ -223,8 +223,31 @@ input[type='color'] { @apply h-8 w-10 cursor-pointer rounded border border-plano
 .model-shortcuts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .model-shortcuts .btn { border-color: var(--board-border); border-radius: 0; color: var(--board-charcoal); font-size: 10px; }
 .model-shortcuts .btn-primario { border-color: var(--board-walnut); background: var(--board-walnut); color: white; }
-.quote-placeholder { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid var(--board-border); background: var(--board-surface); padding: 18px; }
-.quote-placeholder .btn { border-color: var(--board-walnut); border-radius: 0; background: var(--board-walnut); color: white; }
+.quote-layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(240px, 0.7fr); gap: 14px; margin-top: 18px; }
+.quote-form, .quote-side-note { border: 1px solid var(--board-border); background: var(--board-surface); padding: clamp(14px, 2.4vw, 22px); }
+.quote-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.quote-field { display: grid; gap: 6px; color: #554f46; font-size: 10px; font-weight: 700; }
+.quote-field small { color: #72695f; font-size: 9px; font-weight: 400; }
+.quote-field .campo { min-width: 0; border-color: var(--board-border); border-radius: 0; color: var(--board-charcoal); font-weight: 400; }
+.quote-switch { display: flex; align-items: center; gap: 9px; margin-top: 15px; color: var(--board-charcoal); font-size: 11px; font-weight: 600; }
+.quote-switch input { width: 16px; height: 16px; accent-color: var(--board-walnut); }
+.quote-tax-note, .quote-disclaimer, .quote-filename { margin: 7px 0 0; color: #625e57; font-size: 9px; line-height: 1.55; }
+.quote-live-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
+.quote-live-summary > div { display: flex; min-width: 0; justify-content: space-between; gap: 8px; border: 1px solid #e8dfd3; background: #f7f2eb; padding: 9px; color: #625e57; font-size: 9px; }
+.quote-live-summary strong { color: var(--board-walnut); font-size: 10px; text-align: right; }
+.quote-lines { display: grid; gap: 7px; margin-top: 10px; }
+.quote-lines > div { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px solid #e8dfd3; padding: 7px 0; color: #625e57; font-size: 9px; }
+.quote-lines strong { color: var(--board-charcoal); text-align: right; }
+.quote-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 15px; }
+.quote-actions .btn { min-height: 39px; border-color: var(--board-walnut); border-radius: 0; color: var(--board-walnut); font-size: 10px; text-decoration: none; }
+.quote-actions .btn-primario { background: var(--board-walnut); color: white; }
+.quote-actions .btn:disabled { cursor: wait; opacity: 0.65; }
+.quote-error, .quote-success { margin: 12px 0 0; border: 1px solid #bd8f74; background: #f7ede0; padding: 9px 10px; color: #523f2f; font-size: 10px; }
+.quote-success { border-color: #9cad94; background: #edf2e9; color: #3e533d; }
+.quote-side-note { align-self: start; color: #5d574f; font-size: 10px; line-height: 1.6; }
+.quote-side-note ul { display: grid; gap: 9px; margin: 14px 0; padding-left: 17px; }
+.quote-side-note li::marker { color: var(--board-sage); }
+.quote-side-note p { margin: 14px 0 0; border-top: 1px solid var(--board-border); padding-top: 12px; }
 .board-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .board-controls > .section-eyebrow, .board-controls > .board-heading { grid-column: 1 / -1; margin-bottom: -8px; }
 .board-control-section { min-width: 0; border: 1px solid var(--board-border); background: var(--board-surface); padding: 14px; }
@@ -344,6 +367,10 @@ input[type='color'] { @apply h-8 w-10 cursor-pointer rounded border border-plano
   .palette-list { grid-template-columns: minmax(0, 1fr); }
   .combo-grid { grid-template-columns: minmax(0, 1fr); }
   .combo-card { padding: 13px; }
+  .quote-layout { grid-template-columns: minmax(0, 1fr); }
+  .quote-fields, .quote-live-summary { grid-template-columns: minmax(0, 1fr); }
+  .quote-lines > div { flex-direction: column; }
+  .quote-lines strong { text-align: left; }
   .concept-card { grid-template-columns: minmax(0, 1fr); }
   .concept-signature { justify-self: end; }
   .plan-legend { gap: 8px; font-size: 9px; }

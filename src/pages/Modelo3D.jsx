@@ -9,6 +9,7 @@ import SelectorHabitacion from '../components/SelectorHabitacion.jsx';
 import Plano2D from '../components/Plano2D.jsx';
 import PaletaMateriales from '../components/PaletaMateriales.jsx';
 import CombinacionesSugeridas from '../components/CombinacionesSugeridas.jsx';
+import SeccionCotizacion from '../components/SeccionCotizacion.jsx';
 import { HABITACIONES } from '../lib/habitaciones.js';
 import { generarConcepto } from '../lib/conceptoDiseno.js';
 import { useStore } from '../store/useStore.js';
@@ -197,10 +198,7 @@ export default function Modelo3D() {
             titulo="Cotización"
             descripcion="Prepara un presupuesto en PDF con la habitación y los acabados seleccionados."
           />
-          <div className="quote-placeholder">
-            <p className="board-copy">La cotización incluirá la captura del modelo, el resumen de materiales y los cálculos actuales.</p>
-            <Link to="/costos" className="btn">Revisar cálculos</Link>
-          </div>
+          <SeccionCotizacion capturar={capturar} />
         </section>
 
         <section id="concepto" className="board-section">
