@@ -126,8 +126,11 @@ export default function Plano2D() {
         <Cota x1={x0 - 28} y1={y0} x2={x0 - 28} y2={y0 + largoPx} texto={`${room.largo.toFixed(2)} m`} vertical />
         <rect x={x0} y={y0} width={anchoPx} height={largoPx} fill="#f3eee6" stroke="#34322f" strokeWidth="7" />
         {muebles.map((mueble, index) => {
-          const w = Math.min(mueble.ancho, ancho) * escala;
-          const h = Math.min(mueble.fondo, largo) * escala;
+          const girado = Math.abs(Math.sin(mueble.rotacion || 0)) > 0.5;
+          const anchoPiso = girado ? mueble.fondo : mueble.ancho;
+          const fondoPiso = girado ? mueble.ancho : mueble.fondo;
+          const w = Math.min(anchoPiso, ancho) * escala;
+          const h = Math.min(fondoPiso, largo) * escala;
           const x = x0 + (ancho / 2 + mueble.x) * escala - w / 2;
           const y = y0 + (largo / 2 + mueble.z) * escala - h / 2;
           const esCama = mueble.tipo === 'cama';

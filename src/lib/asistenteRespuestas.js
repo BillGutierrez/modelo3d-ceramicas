@@ -1,11 +1,11 @@
-import { MONEDA } from '../config.js';
+import { MONEDA, WHATSAPP_TIENDA } from '../config.js';
 import { calcularInforme } from './calculos.js';
 import { areaCajaM2, etiquetaMedida, precioM2 } from './medidas.js';
 
 const ACCIONES = {
   modelo: { texto: 'Ir al Modelo 3D', ruta: '/' },
   catalogo: { texto: 'Abrir el catálogo', ruta: '/catalogo' },
-  costos: { texto: 'Ver costos', ruta: '/costos' },
+  costos: { texto: 'Abrir la Calculadora', ruta: '/costos' },
 };
 
 const INTENCIONES = [
@@ -30,9 +30,19 @@ const INTENCIONES = [
     ruta: 'modelo',
   },
   {
-    grupos: [['pdf', 'imprimir', 'impresion', 'papel', 'documento', 'reporte', 'informe', 'presupuesto'], ['guardar', 'descargar', 'generar', 'sacar', 'exportar', 'obtener', 'hacer', 'imprimir', 'como', 'donde', 'costos']],
-    texto: 'En «Costos», pulsa «Imprimir o guardar PDF». En el diálogo del navegador elige «Guardar como PDF». También puedes imprimirlo en papel.',
+    grupos: [['whatsapp', 'compartir', 'comparteme', 'enviar', 'envio', 'cotizacion', 'cotizar'], ['pdf', 'archivo', 'mensaje', 'adjuntar', 'cliente', 'materiales', 'cotizacion', 'enviar', 'compartir']],
+    texto: 'En «Calculadora», pulsa «Preparar cotización para WhatsApp», completa los datos del cliente y prepara el PDF. Después elige «Enviar PDF por WhatsApp». En móviles compatibles se abre el menú para compartir el archivo y elegir WhatsApp; en otros navegadores se descarga el PDF y se abre el chat para adjuntarlo manualmente. El mensaje incluye los materiales, las cajas, el total y una nota para el cliente.',
     ruta: 'costos',
+  },
+  {
+    grupos: [['pdf', 'imprimir', 'impresion', 'papel', 'documento', 'reporte', 'informe', 'presupuesto'], ['guardar', 'descargar', 'generar', 'sacar', 'exportar', 'obtener', 'hacer', 'imprimir', 'como', 'donde', 'costos']],
+    texto: 'Para guardar el informe de cálculo, en «Calculadora» pulsa «Imprimir o guardar PDF» y elige «Guardar como PDF» en el diálogo del navegador. Para una cotización con datos del cliente, materiales y total, usa «Preparar cotización para WhatsApp» y luego descarga o comparte ese PDF.',
+    ruta: 'costos',
+  },
+  {
+    grupos: [['mueble', 'muebles', 'distribucion', 'distribuir', 'amueblar', 'amueblado'], ['habitacion', 'cuarto', 'dormitorio', 'sala', 'bano', 'cocina', 'tamano', 'grande', 'pequeno']],
+    texto: 'En «Diseño», elige el ambiente y su tamaño. Cada espacio tiene una distribución preparada; en los tamaños grandes se añaden muebles cuando hay espacio y se omiten los que no caben para evitar desbordes.',
+    ruta: 'modelo',
   },
   {
     grupos: [['captura', 'foto', 'imagen', 'vista', 'pantalla', 'diseno', 'render'], ['guardar', 'guardo', 'tomar', 'tomar una', 'capturar', 'capturo', 'incluir', 'agregar', 'aparece', 'mostrar', 'conservar', 'exportar', 'descargar', 'modelo']],
@@ -66,7 +76,7 @@ const INTENCIONES = [
   },
   {
     grupos: [['enchape', 'revestimiento', 'ceramica', 'azulejo', 'pared con ceramica', 'paredes con ceramica'], ['altura', 'alto', 'techo', 'completo', 'hasta arriba', 'subir', 'bajar', 'poner', 'pongo', 'que es', 'que significa']],
-    texto: 'En «Modelo 3D», en «Cerámica en la pared», puedes marcar «Hasta el techo» o definir una altura. También eliges qué paredes llevan cerámica.',
+    texto: 'En «Diseño», las paredes con cerámica y la opción «Hasta el techo» vienen activadas por defecto. En los controles puedes elegir qué paredes revestir y cambiar la altura si lo necesitas.',
     ruta: 'modelo',
   },
   {
@@ -86,7 +96,7 @@ const INTENCIONES = [
   },
   {
     grupos: [['agregar', 'agrego', 'anadir', 'añadir', 'crear', 'registrar', 'subir', 'cargar', 'incorporar', 'nuevo', 'nueva', 'incluir'], ['material', 'materiales', 'producto', 'productos', 'ceramica', 'baldosa', 'piso', 'pared', 'imagen', 'textura']],
-    texto: 'En «Catálogo», pulsa «Agregar material». Puedes subir una imagen y completar nombre, tipo, acabado, medidas, piezas por caja, precio por caja y marca. Se guarda en este navegador.',
+    texto: 'Para probarlo en tu equipo, ve a «Catálogo» > «Agregar material», sube la imagen y completa nombre, tipo, medidas, piezas por caja, precio, marca y acabado; queda guardado en este navegador. Para que aparezca a todos los visitantes, añade la imagen optimizada en public/texturas/pisos o public/texturas/paredes, registra sus datos en public/texturas/datos.csv y ejecuta npm run catalogo. No edites catalogo-imagenes.json: se genera automáticamente.',
     ruta: 'catalogo',
   },
   {
@@ -106,7 +116,12 @@ const INTENCIONES = [
   },
   {
     grupos: [['imagen', 'foto', 'fotografia', 'textura', 'archivo', 'jpg', 'png', 'webp'], ['subir', 'cargar', 'agregar', 'necesito', 'sirve', 'usar', 'uso', 'utilizar', 'utilizo', 'preparar', 'elegir', 'cambiar', 'tamano', 'calidad', 'frente']],
-    texto: 'Para agregar un material propio, usa una foto frontal, sin perspectiva pronunciada y, de ser posible, sin junta. El formulario acepta imágenes y las reduce para guardarlas en el navegador.',
+    texto: 'Para un material propio, usa una foto frontal y sin perspectiva pronunciada; el formulario la reduce y la guarda en este navegador. Para publicarla para todos, nombra la imagen con el formato Nombre-ANCHOxLARGO.webp (medidas de una pieza en cm), ponla en la carpeta pisos o paredes y completa archivo,nombre,piezas_por_caja,precio_caja,marca,acabado en public/texturas/datos.csv.',
+    ruta: 'catalogo',
+  },
+  {
+    grupos: [['archivo', 'carpeta', 'webp', 'datos.csv', 'permanente', 'todos', 'visitantes', 'publicar'], ['piso', 'pisos', 'pared', 'paredes', 'imagen', 'imagenes', 'material', 'catalogo']],
+    texto: 'Para publicar un producto para todos: guarda la imagen en public/texturas/pisos o public/texturas/paredes y nómbrala Nombre-ANCHOxLARGO.webp (medidas de una pieza en centímetros; también acepta .png, .jpg y .jpeg). Agrega una fila en public/texturas/datos.csv con archivo,nombre,piezas_por_caja,precio_caja,marca,acabado. Ejecuta npm run catalogo; npm run build también regenera public/catalogo-imagenes.json. Las medidas y el nombre del archivo deben coincidir exactamente.',
     ruta: 'catalogo',
   },
   {
@@ -196,8 +211,12 @@ const INTENCIONES = [
   },
   {
     grupos: [['como', 'donde', 'puedo', 'quiero', 'necesito', 'ir', 'abrir', 'acceder', 'entrar', 'ver', 'mostrar'], ['costos', 'calculo', 'informe', 'presupuesto', 'cajas', 'desperdicio']],
-    texto: 'Elige «Costos» en la barra superior para revisar las cantidades, el desperdicio y el presupuesto estimado.',
+    texto: 'Elige «Calculadora» en la barra superior para revisar cantidades, desperdicio, presupuesto, informe PDF y cotizaciones para WhatsApp.',
     ruta: 'costos',
+  },
+  {
+    grupos: [['contacto', 'contactar', 'whatsapp', 'telefono', 'numero', 'escribir'], ['tienda', 'nosotros', 'ayuda', 'pie', 'pagina', 'proyecto', 'asesoria']],
+    texto: `En el pie de página encontrarás los enlaces de Diseño, Catálogo y Calculadora, además del WhatsApp de la tienda: ${WHATSAPP_TIENDA}.`,
   },
 ];
 
@@ -619,7 +638,7 @@ export function responderAsistente(consulta, materiales = [], cargandoCatalogo =
   }
 
   if (['hola', 'buenas', 'buenos dias', 'buenas tardes', 'buenas noches', 'hey', 'saludos', 'que tal'].some((saludo) => texto === saludo || (texto.startsWith(`${saludo} `) && texto.length < 32))) {
-    return { texto: '¡Hola! Puedes preguntarme cómo usar el modelo 3D, administrar materiales o calcular cantidades y costos.' };
+    return { texto: '¡Hola! Soy Lia. Puedo ayudarte con Diseño 3D, comparación de propuestas, materiales del Catálogo, cálculos y cotizaciones PDF para WhatsApp.' };
   }
 
   if (['gracias', 'muchas gracias', 'te agradezco', 'perfecto gracias'].includes(texto)) {
@@ -658,7 +677,25 @@ export function responderAsistente(consulta, materiales = [], cargandoCatalogo =
             '¿Cuánto costaría cubrir un cuarto de 3 × 4 m con David Lisboa Mix?',
           ],
         },
+        {
+          titulo: 'Diseño y cotización',
+          preguntas: [
+            '¿Cómo comparo dos propuestas 3D?',
+            '¿Cómo preparo y envío la cotización por WhatsApp?',
+            '¿Cómo agrego materiales con imágenes para todos?',
+          ],
+        },
       ],
+    };
+  }
+
+  if (coincide(texto, [
+    ['comparar', 'compara', 'comparacion', 'comparativa', 'diferencia', 'diferencias'],
+    ['propuesta', 'propuestas', 'diseno', 'disenos', 'espacio', 'vistas', '3d'],
+  ])) {
+    return {
+      texto: 'En «Diseño», abre la sección de visualización 3D y pulsa «Comparar». Verás las propuestas A y B una junto a la otra; selecciona cada una para cambiar sus materiales y compararlas en 3D.',
+      accion: ACCIONES.modelo,
     };
   }
 
@@ -733,6 +770,6 @@ export function responderAsistente(consulta, materiales = [], cargandoCatalogo =
   }
 
   return {
-    texto: 'Todavía no tengo una respuesta preparada para esa pregunta. Prueba mencionando qué quieres hacer y con qué parte: modelo 3D, medidas, piso, paredes, juntas, catálogo, materiales, cajas, costos o informe.',
+    texto: 'Todavía no tengo una respuesta preparada para esa pregunta. Prueba mencionando qué quieres hacer: comparar propuestas, cambiar pisos o paredes, agregar materiales, calcular cajas, preparar una cotización PDF o encontrar el WhatsApp de la tienda.',
   };
 }

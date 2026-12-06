@@ -10,8 +10,11 @@ function MiniPlano({ preset }) {
     <svg viewBox="0 0 100 76" role="img" aria-label={`Plano de ${preset.nombre}`}>
       <rect x="11" y="9" width="78" height="58" rx="3" fill="#fbf8f3" stroke="#796b5b" strokeWidth="2" />
       {preset.muebles.map((mueble, index) => {
-        const ancho = Math.max(5, Math.min(42, (mueble.ancho / preset.ancho) * 76));
-        const alto = Math.max(4, Math.min(32, (mueble.fondo / preset.largo) * 56));
+        const girado = Math.abs(Math.sin(mueble.rotacion || 0)) > 0.5;
+        const anchoPiso = girado ? mueble.fondo : mueble.ancho;
+        const fondoPiso = girado ? mueble.ancho : mueble.fondo;
+        const ancho = Math.max(5, Math.min(42, (anchoPiso / preset.ancho) * 76));
+        const alto = Math.max(4, Math.min(32, (fondoPiso / preset.largo) * 56));
         const x = Math.max(13, Math.min(87 - ancho, 50 + (mueble.x / preset.ancho) * 76 - ancho / 2));
         const y = Math.max(11, Math.min(65 - alto, 38 + (mueble.z / preset.largo) * 56 - alto / 2));
         return <rect key={`${mueble.tipo}-${index}`} x={x} y={y} width={ancho} height={alto} rx="2" fill={colores[index % colores.length]} stroke="#887763" strokeWidth="1" />;

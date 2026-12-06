@@ -22,15 +22,19 @@ export const useStore = create(
       vista: 'axo',
       iluminacion: 'dia',
       compararOriginal: false,
+      comparacionActiva: false,
+      propuestaActiva: 'A',
+      pisoBId: 'producto-cer0021',
+      paredBId: 'producto-cer0223',
       pisoId: 'producto-cer0021',
       paredId: 'producto-cer0223',
       junta: { mm: 3, color: '#d9d5cd' },
       zocalo: { cm: 10, color: '#f1eee8' },
       pintura: '#ece6da',
-      enchape: { completo: false, m: 0.6 },
+      enchape: { completo: true, m: 2.6 },
       giroPiso: false,
       giroPared: false,
-      revestidas: { fondo: false, izquierda: false, derecha: false, frente: false },
+      revestidas: { fondo: true, izquierda: true, derecha: true, frente: true },
       calc: { margen: 5, reutilizar: true, girar: false },
       aberturas: aberturasDePreset('S2', HABITACIONES.S2), // {id, tipo, pared, ancho, alto, alzado, cantidad}
       captura: null,
@@ -49,13 +53,22 @@ export const useStore = create(
           ambiente: preset.ambiente,
           room: { ancho: preset.ancho, largo: preset.largo, alto: preset.alto },
           aberturas: aberturasDePreset(id, preset),
-          enchape: { completo: Boolean(preset.revestimientoCompleto), m: preset.alturaRevestimiento },
+          enchape: { completo: Boolean(preset.revestidas), m: preset.alturaRevestimiento },
           revestidas: preset.revestidas,
         });
       },
       setVista: (vista) => set({ vista }),
       setIluminacion: (iluminacion) => set({ iluminacion }),
       setCompararOriginal: (compararOriginal) => set({ compararOriginal }),
+      setComparacionActiva: (comparacionActiva) => set((s) => ({
+        comparacionActiva,
+        propuestaActiva: 'A',
+        pisoBId: comparacionActiva ? s.pisoBId || s.pisoId : s.pisoBId,
+        paredBId: comparacionActiva ? s.paredBId || s.paredId : s.paredBId,
+      })),
+      setPropuestaActiva: (propuestaActiva) => set({ propuestaActiva }),
+      setPisoB: (pisoBId) => set({ pisoBId }),
+      setParedB: (paredBId) => set({ paredBId }),
       setPiso: (pisoId) => set({ pisoId }),
       setPared: (paredId) => set({ paredId }),
       setJunta: (p) => set((s) => ({ junta: { ...s.junta, ...p } })),
@@ -79,7 +92,7 @@ export const useStore = create(
     }),
     {
       name: 'modelo3d-config-v1',
-      version: 3,
+      version: 5,
       migrate: (persistido, version) => {
         let estado = persistido;
         if (version < 2) {
@@ -106,6 +119,26 @@ export const useStore = create(
           estado = {
             ...estado,
             calc: { reutilizar: true, girar: false, ...(estado.calc || {}), margen },
+          };
+        }
+        if (version < 4) {
+          estado = {
+            ...estado,
+            enchape: {
+              completo: true,
+              m: Number(estado.enchape?.m) > 0 ? Number(estado.enchape.m) : 2.6,
+            },
+          };
+        }
+        if (version < 5) {
+          estado = {
+            ...estado,
+            revestidas: { fondo: true, izquierda: true, derecha: true, frente: true },
+            enchape: {
+              ...(estado.enchape || {}),
+              completo: true,
+              m: Number(estado.enchape?.m) > 0 ? Number(estado.enchape.m) : 2.6,
+            },
           };
         }
         return estado;

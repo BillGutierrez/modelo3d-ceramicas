@@ -45,13 +45,14 @@ Está construida con React, Vite y Three.js. No requiere servidor ni base de dat
 - Permite previsualizar una combinación en el modelo 3D o aplicarla como selección actual.
 - Genera una cotización A4 con captura de la escena, paleta, áreas, cajas, subtotales e IGV; los valores de superficies y materiales provienen del mismo cálculo de la aplicación.
 - El PDF se crea en el navegador usando jsPDF y AutoTable cargados bajo demanda desde cdnjs; generar el archivo requiere conexión a internet. Los datos del cliente no se envían a un servidor.
-- Incluye un enlace para compartir el resumen por WhatsApp. El número de contacto de la tienda se ingresa en el formulario y no se presupone.
+- En dispositivos compatibles, el PDF se comparte mediante el menú nativo del sistema. En los demás navegadores se descarga el archivo y se abre WhatsApp con el mensaje preparado para adjuntarlo manualmente.
+- El número de WhatsApp de la tienda aparece en el pie de página y puede editarse como destinatario de cada cotización.
 
 ### Catálogo
 
 - Busca por nombre o marca y filtra por tipo, medida, acabado, origen y precio por metro cuadrado.
-- Ordena los resultados por nombre o precio por metro cuadrado.
-- Combina la colección digital, los materiales de fábrica y los materiales propios.
+- Muestra primero las imágenes del proyecto guardadas en `public/texturas/pisos` y `public/texturas/paredes`; luego presenta las recomendaciones del ambiente. Al mostrar todos los productos, las demás colecciones aparecen después. El orden elegido se aplica dentro de cada grupo.
+- Combina productos importados, imágenes del proyecto, la colección digital, mapas PBR y materiales propios.
 - Permite agregar, editar y eliminar materiales propios, con un límite de 50 por navegador.
 - Permite exportar e importar los materiales propios mediante un archivo JSON.
 
@@ -66,6 +67,7 @@ Está construida con React, Vite y Three.js. No requiere servidor ni base de dat
 ### Asistente de ayuda
 
 - Acepta consultas escritas sobre navegación, ajustes del modelo, materiales, catálogo, cálculos e informes, y ofrece accesos directos a las secciones.
+- Explica cómo comparar propuestas 3D, preparar y compartir la cotización PDF por WhatsApp, y agregar materiales solo en el navegador o para todos los visitantes.
 - Puede consultar los datos del catálogo para responder por un producto específico e incluir su imagen, medida, piezas por caja, precio, marca y acabado; si no encuentra el nombre o falta un precio, lo indica sin inventar datos.
 - Compara productos, busca opciones por tipo, acabado, color y presupuesto, y estima cajas y costos usando las medidas indicadas o el espacio actual.
 - Reconoce sinónimos y distintas formas de expresar una consulta mediante reglas locales.
@@ -75,13 +77,13 @@ Está construida con React, Vite y Three.js. No requiere servidor ni base de dat
 
 ## Origen de los materiales
 
-El catálogo reúne los 300 productos de `public/productos.json`, más tres tipos de materiales complementarios:
+El catálogo reúne productos, imágenes de proyecto, patrones digitales, mapas PBR y materiales agregados en el navegador. En la lista de materiales, las imágenes de `public/texturas/pisos` y `public/texturas/paredes` aparecen primero, tanto en el Catálogo como en el selector de Diseño. Luego se muestran los productos recomendados para el ambiente; con **Ver todos** se incluyen también las demás colecciones.
 
-1. **Productos:** 150 pisos y 150 paredes importados desde `data/productos_limpio_300.xlsx`. El JSON conserva código, formato, rendimiento, precios, color, estilo y ambientes recomendados.
-2. **Colección digital:** patrones generados por código, como madera, mármol, espiga, hexágonos, hidráulicos, mosaicos, subway, ladrillo, cemento, pizarra, damero y superficies lisas. Su definición está en [`src/lib/texturas/catalogoGenerado.js`](./src/lib/texturas/catalogoGenerado.js).
-3. **Imágenes de fábrica:** productos cargados desde `public/texturas/pisos` y `public/texturas/paredes`, con sus datos en `public/texturas/datos.csv`.
-4. **Materiales propios:** los que se agregan en la interfaz; se guardan en IndexedDB del navegador y se pueden respaldar como archivo JSON.
-5. **Mapas PBR CC0:** texturas locales de color, normal OpenGL y roughness para madera, mármol, cemento, piedra, azulejos y enlucido. Se asignan por estilo y color, con fallback procedural si un mapa no carga.
+1. **Imágenes del proyecto:** pisos y paredes con fotografía, cargados desde `public/texturas/pisos` y `public/texturas/paredes`; sus datos están en `public/texturas/datos.csv`. Este grupo se muestra primero.
+2. **Productos:** 150 pisos y 150 paredes importados desde `data/productos_limpio_300.xlsx`. El JSON conserva código, formato, rendimiento, precios, color, estilo y ambientes recomendados.
+3. **Colección digital:** patrones generados por código, como madera, mármol, espiga, hexágonos, hidráulicos, mosaicos, subway, ladrillo, cemento, pizarra, damero y superficies lisas. Su definición está en [`src/lib/texturas/catalogoGenerado.js`](./src/lib/texturas/catalogoGenerado.js).
+4. **Mapas PBR CC0:** texturas locales de color, normal OpenGL y roughness para madera, mármol, cemento, piedra, azulejos y enlucido. Se asignan por estilo y color, con fallback procedural si un mapa no carga.
+5. **Materiales propios:** los que se agregan en la interfaz; se guardan en IndexedDB del navegador y se pueden respaldar como archivo JSON.
 
 ## Texturas PBR locales
 
@@ -137,7 +139,7 @@ La barra de navegación contiene tres secciones:
 
 1. **Modelo 3D:** selecciona el piso y la pared en el panel de materiales. Ajusta las medidas del cuarto, la vista, las juntas, el zócalo y el revestimiento. Usa **Guardar vista** para agregar una captura al informe.
 2. **Catálogo:** explora los materiales o utiliza los filtros. **Agregar material** guarda un material propio en el navegador actual. También puedes exportar tus materiales para respaldarlos o importarlos en otro navegador.
-3. **Costos:** revisa las cantidades y el desperdicio estimado. Configura los controles y utiliza **Imprimir o guardar PDF** para generar una copia del informe.
+3. **Calculadora:** revisa las cantidades y el desperdicio estimado. Usa **Imprimir o guardar PDF** para el informe o prepara una cotización con datos del cliente para compartir por WhatsApp.
 
 ### Dónde se guardan los materiales propios
 
@@ -264,6 +266,9 @@ La aplicación utiliza rutas con `#` y una base relativa, por lo que funciona en
 
 ```text
 public/
+  images/
+    logo-ferreteria.png       Logo de Ferretería Rojitas
+    lia-avatar.webp           Avatar de Lia para el chat
   catalogo-imagenes.json       Catálogo de imágenes generado
   productos.json               Catálogo limpio importado del Excel
   texturas/

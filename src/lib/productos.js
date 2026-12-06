@@ -67,3 +67,12 @@ export function compatibleConAmbiente(material, ambiente) {
   return Array.isArray(material.ambientes)
     && material.ambientes.some((item) => item.toLocaleLowerCase('es') === ambiente.toLocaleLowerCase('es'));
 }
+
+export function ordenarImagenesProyectoPrimero(materiales, comparar = () => 0) {
+  const imagenesProyecto = [];
+  const otros = [];
+  for (const material of materiales) {
+    (material.origen === 'fabrica' ? imagenesProyecto : otros).push(material);
+  }
+  return [...imagenesProyecto.sort(comparar), ...otros.sort(comparar)];
+}
