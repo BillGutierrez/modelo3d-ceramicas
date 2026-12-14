@@ -31,7 +31,7 @@ const INTENCIONES = [
   },
   {
     grupos: [['whatsapp', 'compartir', 'comparteme', 'enviar', 'envio', 'cotizacion', 'cotizar'], ['pdf', 'archivo', 'mensaje', 'adjuntar', 'cliente', 'materiales', 'cotizacion', 'enviar', 'compartir']],
-    texto: 'En «Calculadora», pulsa «Preparar cotización para WhatsApp», completa los datos del cliente y prepara el PDF. Después elige «Enviar PDF por WhatsApp». En móviles compatibles se abre el menú para compartir el archivo y elegir WhatsApp; en otros navegadores se descarga el PDF y se abre el chat para adjuntarlo manualmente. El mensaje incluye los materiales, las cajas, el total y una nota para el cliente.',
+    texto: 'En «Calculadora», pulsa «Preparar cotización para WhatsApp», completa los datos del cliente y prepara el PDF. «Compartir PDF (elegir destinatario)» adjunta el archivo y permite elegir WhatsApp, pero debes seleccionar el destinatario manualmente. «Abrir chat del cliente» usa el teléfono ingresado y abre el chat con el mensaje listo; descarga el PDF para que lo adjuntes manualmente. A teléfonos peruanos de 9 dígitos se les antepone +51. El mensaje incluye los materiales, las cajas, el total y una nota para el cliente.',
     ruta: 'costos',
   },
   {

@@ -50,6 +50,16 @@ function fechaLocal(fecha) {
   return `${año}${mes}${día}`;
 }
 
+function fechaHoraArchivo(fecha) {
+  const año = fecha.getFullYear();
+  const mes = String(fecha.getMonth() + 1).padStart(2, '0');
+  const día = String(fecha.getDate()).padStart(2, '0');
+  const horas = String(fecha.getHours()).padStart(2, '0');
+  const minutos = String(fecha.getMinutes()).padStart(2, '0');
+  const segundos = String(fecha.getSeconds()).padStart(2, '0');
+  return `${año}-${mes}-${día} ${horas}-${minutos}-${segundos}`;
+}
+
 function fechaLegible(fecha) {
   return fecha.toLocaleDateString('es-PE', { day: '2-digit', month: 'long', year: 'numeric' });
 }
@@ -67,9 +77,9 @@ export function crearNombreArchivo(cliente, fecha) {
   const nombre = String(cliente || 'Cliente')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-zA-Z0-9]+/g, '_')
-    .replace(/^_+|_+$/g, '') || 'Cliente';
-  return `Cotizacion_${nombre}_${fechaLocal(fecha)}.pdf`;
+    .replace(/[^a-zA-Z0-9]+/g, ' ')
+    .trim() || 'Cliente';
+  return `${nombre} - Cotizacion - ${fechaHoraArchivo(fecha)}.pdf`;
 }
 
 export function calcularTotalesCotizacion(subtotal, preciosIncluyenIgv) {

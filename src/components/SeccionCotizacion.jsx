@@ -19,6 +19,12 @@ function sumarDias(fecha, dias) {
   return vencimiento;
 }
 
+function numeroWhatsAppInternacional(telefono) {
+  const digitos = telefono.replace(/\D/g, '');
+  if (digitos.length === 9) return `51${digitos}`;
+  return digitos.startsWith('00') ? digitos.slice(2) : digitos;
+}
+
 function siguienteFolio(fecha) {
   const clave = `ek-cotizacion-${fechaCodigo(fecha)}`;
   const guardada = localStorage.getItem(clave);
@@ -56,6 +62,7 @@ export default function SeccionCotizacion({ capturar }) {
   const areaPared = informe.superficies.find((superficie) => superficie.tipoSuperficie === 'pared')?.areaNetaM2 || 0;
   const preset = HABITACIONES[store.habitacionId];
   const telefonoWhatsApp = contactoTienda.replace(/\D/g, '');
+  const telefonoClienteWhatsApp = numeroWhatsAppInternacional(cliente.telefono);
   const textoWhatsApp = [
     `Hola${cliente.nombre.trim() ? `, ${cliente.nombre.trim()}` : ''}. Esta es la cotización que solicitaste de E&K Rojitas.`,
     `Folio: ${resultado?.folio || 'Cotización de materiales'}.`,
@@ -66,7 +73,27 @@ export default function SeccionCotizacion({ capturar }) {
     `Total estimado: ${moneda(totales.total)}.`,
     'Esperamos tu visita y que pronto podamos ayudarte a renovar tu espacio. ¿Podrían confirmar stock y precio vigente?',
   ].join('\n');
+  const textoWhatsAppCliente = [
+    `Hola${cliente.nombre.trim() ? `, ${cliente.nombre.trim()}` : ''}`,
+    '',
+    'Te comparto la cotización que preparé para ti:',
+    '',
+    `*Folio:* ${resultado?.folio || 'Cotización de materiales'}`,
+    `*Ambiente:* ${store.ambiente} · ${preset?.nombre || 'Personalizado'}`,
+    '',
+    '*Materiales:*',
+    ...informe.superficies.map((superficie) => (
+      `- ${superficie.nombre}: ${superficie.mat.nombre} (${superficie.cajas} cajas)`
+    )),
+    '',
+    `*Total estimado: ${moneda(totales.total)}*`,
+    '',
+    'El stock y los precios están sujetos a confirmación.',
+    '',
+    '¡Gracias por confiar en E&K Rojitas!',
+  ].join('\n');
   const urlWhatsApp = `https://wa.me/${telefonoWhatsApp}?text=${encodeURIComponent(textoWhatsApp)}`;
+  const urlWhatsAppCliente = `https://wa.me/${telefonoClienteWhatsApp}?text=${encodeURIComponent(textoWhatsAppCliente)}`;
 
   useEffect(() => {
     setResultado(null);
@@ -194,6 +221,23 @@ export default function SeccionCotizacion({ capturar }) {
     setAvisoWhatsApp('Descargamos el PDF y abrimos WhatsApp con el mensaje listo. Adjunta el archivo descargado antes de enviarlo.');
   };
 
+  const abrirChatCliente = () => {
+    setError('');
+    setAvisoWhatsApp('');
+    if (!archivoPdf || !resultado) {
+      setError('Primero prepara la cotización PDF.');
+      return;
+    }
+    if (telefonoClienteWhatsApp.length < 8 || telefonoClienteWhatsApp.length > 15) {
+      setError('Ingresa un teléfono válido del cliente con código de país. Para Perú, puedes ingresar los 9 dígitos locales.');
+      return;
+    }
+
+    descargarPdf();
+    window.open(urlWhatsAppCliente, '_blank', 'noopener,noreferrer');
+    setAvisoWhatsApp('Descargamos el PDF y abrimos el chat del cliente. Adjunta el archivo descargado antes de enviarlo.');
+  };
+
   return (
     <div className="quote-layout">
       <form className="quote-form" onSubmit={generar}>
@@ -211,7 +255,7 @@ export default function SeccionCotizacion({ capturar }) {
             <input className="campo" inputMode="numeric" maxLength={20} value={cliente.documento} onChange={(event) => cambiarCliente('documento', event.target.value)} />
           </label>
           <label className="quote-field">
-            <span>WhatsApp de destino <small>Para navegadores que no comparten archivos</small></span>
+            <span>WhatsApp de destino alternativo <small>Para navegadores que no comparten archivos</small></span>
             <input className="campo" type="tel" autoComplete="tel" maxLength={30} value={contactoTienda} onChange={(event) => setContactoTienda(event.target.value)} />
           </label>
           <label className="quote-field">
@@ -255,14 +299,17 @@ export default function SeccionCotizacion({ capturar }) {
                 onClick={compartirWhatsApp}
                 disabled={compartiendo}
               >
-                {compartiendo ? 'Abriendo compartir…' : 'Enviar PDF por WhatsApp'}
+                {compartiendo ? 'Abriendo compartir…' : 'Compartir PDF (elegir destinatario)'}
+              </button>
+              <button type="button" className="btn" onClick={abrirChatCliente}>
+                Abrir chat del cliente
               </button>
             </>
           )}
         </div>
         {avisoWhatsApp && <p className="quote-success" role="status">{avisoWhatsApp}</p>}
         <p className="quote-disclaimer">
-          Cotización referencial; el stock y el precio pueden variar. En móviles compatibles se abre el menú del sistema para elegir WhatsApp y el chat. En otros navegadores se descarga el archivo y se abre el número indicado para adjuntarlo manualmente. El PDF se crea en este navegador.
+          Compartir PDF lo adjunta, pero debes elegir el destinatario en WhatsApp. «Abrir chat del cliente» usa el teléfono indicado (a números peruanos de 9 dígitos se les antepone +51), descarga el PDF y requiere adjuntarlo manualmente. El PDF se crea en este navegador.
         </p>
         {resultado && <p className="quote-filename">Archivo: {resultado.archivo}</p>}
       </form>

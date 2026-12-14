@@ -45,8 +45,10 @@ Está construida con React, Vite y Three.js. No requiere servidor ni base de dat
 - Permite previsualizar una combinación en el modelo 3D o aplicarla como selección actual.
 - Genera una cotización A4 con captura de la escena, paleta, áreas, cajas, subtotales e IGV; los valores de superficies y materiales provienen del mismo cálculo de la aplicación.
 - El PDF se crea en el navegador usando jsPDF y AutoTable cargados bajo demanda desde cdnjs; generar el archivo requiere conexión a internet. Los datos del cliente no se envían a un servidor.
-- En dispositivos compatibles, el PDF se comparte mediante el menú nativo del sistema. En los demás navegadores se descarga el archivo y se abre WhatsApp con el mensaje preparado para adjuntarlo manualmente.
-- El número de WhatsApp de la tienda aparece en el pie de página y puede editarse como destinatario de cada cotización.
+- **Compartir PDF** abre el menú nativo del sistema con el archivo adjunto; el destinatario se elige manualmente en WhatsApp.
+- **Abrir chat del cliente** abre el chat del teléfono ingresado y prepara el mensaje, pero descarga el PDF para adjuntarlo manualmente. A números peruanos de 9 dígitos se les antepone el código de país +51.
+- El nombre del PDF descargado incluye el nombre del cliente y la fecha y hora de generación.
+- El número alternativo de WhatsApp de la tienda puede editarse para navegadores que no permiten compartir archivos.
 
 ### Catálogo
 
