@@ -2,6 +2,8 @@ import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import Slider from '../components/Slider.jsx';
 import ParedesToggle from '../components/ParedesToggle.jsx';
+import PiePagina from '../components/PiePagina.jsx';
+import SeccionCotizacion from '../components/SeccionCotizacion.jsx';
 import { NOMBRE_PARED, PAREDES, useStore } from '../store/useStore.js';
 import { useMaterial } from '../store/useCatalogo.js';
 import { calcularInforme } from '../lib/calculos.js';
@@ -154,6 +156,13 @@ export default function Costos() {
             <button className="btn btn-primario flex-1" onClick={() => window.print()}>Imprimir o guardar PDF</button>
             <Link className="btn" to="/">Editar en 3D</Link>
           </div>
+          <button
+            type="button"
+            className="btn btn-primario w-full"
+            onClick={() => document.getElementById('cotizacion')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+          >
+            Preparar cotización para WhatsApp
+          </button>
           <p className="text-xs text-plano-500">
             En el diálogo de impresión, elige «Guardar como PDF», papel A4 y desactiva encabezados y pies del navegador.
           </p>
@@ -221,6 +230,17 @@ export default function Costos() {
           </footer>
         </article>
       </div>
+      <section id="cotizacion" className="site-quote-section no-print mx-auto max-w-7xl scroll-mt-4 px-4 py-6">
+        <header className="site-quote-heading mb-5 border-b border-plano-200 pb-4">
+          <div>
+            <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-cobalto-700">Cotización personalizada</p>
+            <h2 className="text-xl font-semibold tracking-tight">Prepara y comparte tu propuesta</h2>
+            <p className="mt-1 text-sm text-plano-500">Incluye los materiales seleccionados, las cantidades calculadas y el total estimado.</p>
+          </div>
+        </header>
+        <SeccionCotizacion />
+      </section>
+      <PiePagina />
     </div>
   );
 }

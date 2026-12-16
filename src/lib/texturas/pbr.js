@@ -12,6 +12,7 @@ const familias = {
   cemento: 'cemento',
   piedra: 'piedra',
   subway: 'ceramica',
+  enlucido: 'pintura',
 };
 
 function colorRgb(value) {
@@ -72,10 +73,25 @@ export function perfilPbr(material, familyOverride) {
     || familias[material?.estilo];
   const candidates = manifest.textures.filter((texture) => texture.family === family);
   const targetColor = colorMaterial(material);
-  const selected = family === 'ceramica'
-    ? texturaAzulejoPorNombre(material, candidates)
-      || nearestTexture(candidates, targetColor)
-    : nearestTexture(candidates, targetColor);
+  let selected = material?.pbrTextureKey
+    ? manifest.textures.find((texture) => texture.key === material.pbrTextureKey)
+    : family === 'ceramica'
+      ? texturaAzulejoPorNombre(material, candidates)
+        || nearestTexture(candidates, targetColor)
+      : nearestTexture(candidates, targetColor);
+  if (!material?.pbrTextureKey && candidates.length > 1 && family !== 'ceramica') {
+    const firma = `${material?.id || ''}|${material?.nombre || ''}|${material?.codigo || ''}`;
+    let hash = 0;
+    for (let i = 0; i < firma.length; i += 1) hash = ((hash * 31) + firma.charCodeAt(i)) >>> 0;
+    const cercanas = candidates.filter((texture) => {
+      const target = colorRgb(targetColor);
+      const tint = colorRgb(texture.tintHex);
+      const distancia = target.reduce((sum, channel, index) => sum + ((channel - tint[index]) ** 2), 0);
+      return distancia < 18000;
+    });
+    const opciones = cercanas.length ? cercanas : candidates;
+    selected = opciones[hash % opciones.length];
+  }
   if (!selected) return null;
 
   const mapUrl = (file) => urls[`../../../assets/texturas/${file}`];

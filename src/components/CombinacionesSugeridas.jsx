@@ -6,9 +6,11 @@ import { useMateriales, useCatalogo } from '../store/useCatalogo.js';
 import { useStore } from '../store/useStore.js';
 
 const niveles = [
-  ['economica', 'Económica', 'Inversión inicial contenida'],
-  ['equilibrada', 'Equilibrada', 'Armonía entre costo y diseño'],
-  ['premium', 'Premium', 'Acabados de mayor valor por m²'],
+  ['economica', 'Económica', 'Presupuesto ajustado'],
+  ['natural', 'Natural', 'Maderas y tonos cálidos'],
+  ['moderna', 'Moderna', 'Cemento, liso y contraste'],
+  ['clasica', 'Clásica', 'Mármol y proporciones sobrias'],
+  ['premium', 'Premium', 'Máxima armonía y acabado'],
 ];
 
 const dinero = (valor) => `S/ ${Number(valor || 0).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -74,7 +76,7 @@ export default function CombinacionesSugeridas() {
   }), [store.room, store.revestidas, store.zocalo, store.enchape, store.aberturas, store.calc, store.junta]);
 
   const resultados = useMemo(() => {
-    if (cargando || materiales.length === 0) return { economica: [], equilibrada: [], premium: [] };
+    if (cargando || materiales.length === 0) return { economica: [], natural: [], moderna: [], clasica: [], premium: [] };
     const compatibles = materiales.filter((material) => (
       material.origen === 'producto' && material.ambientes?.some((nombre) => (
         nombre.toLocaleLowerCase('es') === store.ambiente.toLocaleLowerCase('es')

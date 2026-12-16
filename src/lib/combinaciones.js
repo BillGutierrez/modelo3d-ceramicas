@@ -172,15 +172,34 @@ export function generarCombinaciones(materiales, ambiente, costosPorMaterial = n
   }
 
   pares.sort((a, b) => a.precioM2Combinado - b.precioM2Combinado);
-  if (pares.length === 0) return { economica: [], equilibrada: [], premium: [] };
-  const tercio = Math.ceil(pares.length / 3);
-  const grupos = [
-    pares.slice(0, tercio),
-    pares.slice(tercio, tercio * 2),
-    pares.slice(tercio * 2),
-  ];
-  return Object.fromEntries(['economica', 'equilibrada', 'premium'].map((nivel, index) => [
-    nivel,
-    grupos[index].sort((a, b) => b.score - a.score || a.precioM2Combinado - b.precioM2Combinado),
-  ]));
+  if (pares.length === 0) return { economica: [], natural: [], moderna: [], clasica: [], premium: [] };
+
+  const economicas = [...pares].sort((a, b) => a.precioM2Combinado - b.precioM2Combinado);
+  const natural = [...pares].filter((par) => (
+    estilo(par.piso).includes('madera') || estilo(par.pared).includes('madera')
+  )).sort((a, b) => b.score - a.score);
+  const moderna = [...pares].filter((par) => (
+    estilo(par.piso).includes('cemento') || estilo(par.pared).includes('liso')
+  )).sort((a, b) => b.score - a.score);
+  const clasica = [...pares].filter((par) => (
+    estilo(par.piso).includes('mármol') || estilo(par.pared).includes('mármol')
+  )).sort((a, b) => b.score - a.score);
+  const premium = [...pares].sort((a, b) => (
+    b.score - a.score || b.precioM2Combinado - a.precioM2Combinado
+  ));
+
+  const perfiles = { economica: economicas, natural, moderna, clasica, premium };
+  return Object.fromEntries(Object.entries(perfiles).map(([nivel, opciones]) => {
+    const distintas = [];
+    const firmas = new Set();
+    for (const opcion of opciones) {
+      const firma = `${estilo(opcion.piso)}-${opcion.piso.colorHex}-${estilo(opcion.pared)}-${opcion.pared.colorHex}`;
+      if (!firmas.has(firma)) {
+        firmas.add(firma);
+        distintas.push(opcion);
+      }
+    }
+    if (distintas.length === 0) distintas.push(...pares.slice(0, 12));
+    return [nivel, distintas.slice(0, 12)];
+  }));
 }

@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { create } from 'zustand';
 import { get as idbGet, set as idbSet } from 'idb-keyval';
 import { CATALOGO_GENERADO } from '../lib/texturas/catalogoGenerado.js';
+import { CATALOGO_PBR } from '../lib/texturas/catalogoPbr.js';
 import { MAX_MATERIALES_USUARIO } from '../config.js';
 import { blobADataUrl, dataUrlABlob } from '../lib/imagen.js';
 import { adaptarProducto } from '../lib/productos.js';
@@ -102,7 +103,7 @@ export function useMateriales() {
   const fabrica = useCatalogo((s) => s.fabrica);
   const productos = useCatalogo((s) => s.productos);
   const usuario = useCatalogo((s) => s.usuario);
-  return useMemo(() => [...productos, ...CATALOGO_GENERADO, ...fabrica, ...usuario], [productos, fabrica, usuario]);
+  return useMemo(() => [...fabrica, ...productos, ...CATALOGO_GENERADO, ...CATALOGO_PBR, ...usuario], [productos, fabrica, usuario]);
 }
 
 export function useMaterial(id) {

@@ -2,13 +2,15 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Miniatura from '../components/Miniatura.jsx';
 import FormMaterial from '../components/FormMaterial.jsx';
+import PiePagina from '../components/PiePagina.jsx';
 import { useCatalogo, useMateriales } from '../store/useCatalogo.js';
 import { useStore } from '../store/useStore.js';
 import { LISTA_ACABADOS, MONEDA } from '../config.js';
 import { areaCajaM2, etiquetaMedida, precioM2 } from '../lib/medidas.js';
-import { compatibleConAmbiente } from '../lib/productos.js';
+import { compatibleConAmbiente, ordenarImagenesProyectoPrimero } from '../lib/productos.js';
+import { esBillToledo, useHuevoPascua } from '../store/useHuevoPascua.js';
 
-const ORIGEN = { producto: 'Productos', generado: 'Colección digital', fabrica: 'Fábrica', usuario: 'Mío' };
+const ORIGEN = { producto: 'Productos', generado: 'Colección digital', fabrica: 'Imágenes del proyecto', usuario: 'Mío' };
 
 export default function Catalogo() {
   const navigate = useNavigate();
@@ -18,6 +20,7 @@ export default function Catalogo() {
   const eliminar = useCatalogo((s) => s.eliminarUsuario);
   const exportar = useCatalogo((s) => s.exportar);
   const importar = useCatalogo((s) => s.importar);
+  const registrarClicMaterial = useHuevoPascua((s) => s.registrarClic);
   const setPiso = useStore((s) => s.setPiso);
   const setPared = useStore((s) => s.setPared);
   const pisoId = useStore((s) => s.pisoId);
@@ -58,7 +61,7 @@ export default function Catalogo() {
       (marca === 'todas' || m.marca === marca) &&
       (estilo === 'todos' || m.estilo === estilo) &&
       (color === 'todos' || m.colorBase === color) &&
-      (ambienteFiltro === 'todos' || compatibleConAmbiente(m, ambienteActivo)) &&
+      (ambienteFiltro === 'todos' || m.origen === 'fabrica' || compatibleConAmbiente(m, ambienteActivo)) &&
       (origen === 'todos' || m.origen === origen) &&
       (acabado === 'todos' || m.acabado === acabado) &&
       (medida === 'todas' || etiquetaMedida(m) === medida) &&
@@ -70,10 +73,15 @@ export default function Catalogo() {
       precioAsc: (a, b) => precioM2(a) - precioM2(b),
       precioDesc: (a, b) => precioM2(b) - precioM2(a),
     }[orden];
-    const recomendados = r.filter((m) => compatibleConAmbiente(m, ambienteActivo));
-    const otros = r.filter((m) => !compatibleConAmbiente(m, ambienteActivo));
-    const ordenados = [...recomendados.sort(cmp), ...otros.sort(cmp)];
-    return verTodos || !recomendados.length ? ordenados : recomendados.sort(cmp);
+    const imagenesProyecto = r.filter((m) => m.origen === 'fabrica');
+    const recomendados = r.filter((m) => m.origen !== 'fabrica' && compatibleConAmbiente(m, ambienteActivo));
+    const otros = r.filter((m) => m.origen !== 'fabrica' && !compatibleConAmbiente(m, ambienteActivo));
+    const principales = [
+      ...ordenarImagenesProyectoPrimero(imagenesProyecto, cmp),
+      ...ordenarImagenesProyectoPrimero(recomendados, cmp),
+    ];
+    const ordenados = [...principales, ...otros.sort(cmp)];
+    return verTodos || !recomendados.length ? ordenados : principales;
   }, [materiales, q, tipo, marca, estilo, color, ambiente, ambienteFiltro, origen, acabado, medida, minPrecio, maxPrecio, orden, verTodos]);
 
   useEffect(() => { setLimite(36); }, [q, tipo, marca, estilo, color, ambienteFiltro, origen, acabado, medida, minPrecio, maxPrecio, orden, verTodos]);
@@ -147,8 +155,8 @@ export default function Catalogo() {
         </div>
 
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <p className="text-sm text-plano-600">{verTodos ? `Recomendados para ${ambiente} primero` : `Mostrando recomendaciones para ${ambiente}`}</p>
-          <button className="btn" onClick={() => setVerTodos((value) => !value)}>{verTodos ? 'Solo recomendados' : 'Ver todos los productos'}</button>
+          <p className="text-sm text-plano-600">{verTodos ? `Imágenes del proyecto primero; después recomendaciones para ${ambiente}` : `Imágenes del proyecto y recomendaciones para ${ambiente}`}</p>
+          <button className="btn" onClick={() => setVerTodos((value) => !value)}>{verTodos ? 'Solo imágenes y recomendaciones' : 'Ver todos los productos'}</button>
         </div>
 
         <p className="mb-4 rounded-md bg-cobalto-50 px-3 py-2 text-sm text-cobalto-700">Los materiales que agregues se guardan solo en este navegador. Usa «Exportar mis materiales» para tener una copia o llevarlos a otro equipo.</p>
@@ -160,7 +168,12 @@ export default function Catalogo() {
           {lista.slice(0, limite).map((m) => {
             const enUso = m.id === pisoId || m.id === paredId;
             return (
-              <li key={m.id} className="flex flex-col overflow-hidden rounded-lg border border-plano-200 bg-white">
+              <li
+                key={m.id}
+                data-bill-toledo-target={esBillToledo(m) ? '' : undefined}
+                onClick={() => registrarClicMaterial(m)}
+                className="flex flex-col overflow-hidden rounded-lg border border-plano-200 bg-white"
+              >
                 <Miniatura material={m} size={240} />
                 <div className="flex flex-1 flex-col p-3">
                   <div className="flex items-start justify-between gap-2">
@@ -198,6 +211,7 @@ export default function Catalogo() {
           </button>
         )}
       </div>
+      <PiePagina />
       {form && <FormMaterial editar={form === 'nuevo' ? null : form} onCerrar={() => setForm(null)} onGuardado={() => avisar('Material guardado en este navegador.')} />}
     </div>
   );

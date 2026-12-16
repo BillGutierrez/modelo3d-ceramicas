@@ -51,9 +51,8 @@ export default function PanelControles() {
 
       <section className="board-control-section">
         <h3>Cerámica en la pared</h3>
-        <Interruptor etiqueta="Revestir paredes (opcional)" valor={revestidas} onChange={(valor) => {
+        <Interruptor etiqueta="Revestir paredes" valor={revestidas} onChange={(valor) => {
           ['fondo', 'izquierda', 'derecha', 'frente'].forEach((pared) => s.setRevestida(pared, valor));
-          if (valor && s.enchape.m < 0.3) s.setEnchape({ completo: false, m: 0.6 });
         }} />
         {revestidas && <>
           <Interruptor etiqueta="Hasta el techo" valor={s.enchape.completo} onChange={(v) => s.setEnchape({ completo: v })} />
